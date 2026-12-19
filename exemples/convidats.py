@@ -13,7 +13,7 @@ from zones import regles, treu
 XARXA = "192.168.20"
 REGLES = [
     ("CONVIDATS", "pass", "TCP/UDP", "CONVIDATS", "(self)", "53", "0", "DNS"),
-    ("CONVIDATS", "pass", "TCP", "CONVIDATS", "(self)", "8000:10000", "0", "pàgina del portal"),
+    ("CONVIDATS", "pass", "TCP", "CONVIDATS", "(self)", "8000-10000", "0", "pàgina del portal"),
     ("CONVIDATS", "block", "any", "any", "XARXES_PRIVADES", "", "1", "cap xarxa de l'empresa"),
     ("CONVIDATS", "block", "any", "any", "(self)", "", "1", "ni el tallafocs"),
     ("CONVIDATS", "pass", "TCP", "CONVIDATS", "any", "PORTS_WEB", "0", "navegar"),

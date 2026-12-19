@@ -10,9 +10,9 @@ if not busca(o, "unbound/settings/search_dnsbl", "description", "publicitat i pr
     o.afegeix("unbound/settings/add_dnsbl", "blocklist", enabled="1", type="hgz012", blocklists="dolent.example",
               allowlists="", description="publicitat i programari maliciós")
 for ip, nom in (("9.9.9.9", "dns.quad9.net"), ("149.112.112.112", "dns.quad9.net")):
-    if not busca(o, "unbound/settings/search_forward", "server", ip):
+    if not busca(o, "unbound/settings/search_dot", "server", ip):
         # verify és imprescindible: sense el nom, es xifra però no se sap amb qui es parla.
-        o.afegeix("unbound/settings/add_forward", "dot", enabled="1", type="dot", server=ip, port="853", verify=nom)
+        o.afegeix("unbound/settings/add_dot", "dot", enabled="1", type="dot", server=ip, port="853", verify=nom)
 o.post("unbound/settings/set", {"unbound": {"general": {"dnssec": "1"}, "advanced": {"hideidentity": "1", "hideversion": "1"}}})
 print(o.post("unbound/service/reconfigure"))
 print(o.post("unbound/service/dnsbl"))

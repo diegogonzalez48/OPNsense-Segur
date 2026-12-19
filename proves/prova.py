@@ -120,7 +120,7 @@ mira("el registre ensenya què s'ha blocat", any(x.get("action") == "block" and 
 
 titol("DNS: noms interns, llista de bloqueig i DNS over TLS")
 print(sh(f"python3 {EX}/dns.py", limit=300))
-time.sleep(15)
+time.sleep(20)
 
 
 def dig(nom, mes=""):
@@ -133,7 +133,7 @@ mira("domini bloquejat", dig("dolent.example") == "0.0.0.0", dig("dolent.example
 mira("DNSSEC: rebutja una signatura falsa", "SERVFAIL" in a("pc01", "dig dnssec-failed.org")[1], a("pc01", "dig dnssec-failed.org")[1])
 mira("ningú pot fer servir un altre DNS", not dig("opnsense.org", "@9.9.9.9").startswith(("1", "2", "8")), dig("opnsense.org", "@9.9.9.9"))
 _, t = fw.ordre("(tcpdump -c 3 -ni vtnet1 port 853 & sleep 1; drill @127.0.0.1 docs.opnsense.org >/dev/null; sleep 5; pkill tcpdump)")
-mira("les consultes surten xifrades (853)", ".853" in t, t)
+mira("les consultes surten xifrades: TCP al port 853", ".853: Flags" in t and "UDP" not in t, t)
 
 titol("Convidats: VLAN, DHCP, portal captiu i límit de velocitat")
 php(fw, "$config['system']['authserver'][] = ['refid' => uniqid(), 'type' => 'voucher', 'name' => 'Vals', 'usernameLength' => '6', 'passwordLength' => '8', 'simplePasswords' => '1'];")
