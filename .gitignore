@@ -8,3 +8,4 @@ __pycache__/
 *.key
 *.qcow2
 config-*.xml
+*.ovpn
