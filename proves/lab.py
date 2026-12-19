@@ -1,5 +1,4 @@
 """Laboratori de proves: un OPNsense de debò amb KVM i equips en espais de noms de xarxa. Cal ser root."""
-import base64
 import json
 import pathlib
 import re
@@ -52,6 +51,12 @@ def xarxa():
         pathlib.Path(f"/etc/netns/{nom}/resolv.conf").write_text(f"nameserver {via or '9.9.9.9'}\n")
 
 
+def serveix():
+    (LAB / "www").mkdir(exist_ok=True)
+    subprocess.Popen([sys.executable, "-m", "http.server", "8000", "--bind", "192.168.10.50", "--directory", str(LAB / "www")],
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
 class Maquina:
     """Una màquina virtual amb OPNsense i la seva consola sèrie."""
 
@@ -87,11 +92,10 @@ class Maquina:
         """Executa una ordre a la consola del sistema (opció 8) i torna al menú."""
         self.q.sendline("8")
         self.q.expect(r"root@[^\r\n]*[#%] ?")
-        cos = base64.b64encode(text.encode()).decode()          # la consola de root és csh: l'ordre va sencera a sh
-        for i in range(0, len(cos), 200):
-            self.q.sendline(f"echo {cos[i:i + 200]} {'>' if i == 0 else '>>'} /tmp/o.b64")
-            self.q.expect(r"root@[^\r\n]*[#%] ?")
-        self.q.sendline("tr -d '\\n' < /tmp/o.b64 | openssl base64 -d -A | sh 2>&1 ; echo @@FI-$?")
+        # La consola de root és csh i parteix les línies llargues: l'ordre es baixa sencera de l'equip de proves.
+        (LAB / "www").mkdir(exist_ok=True)
+        (LAB / "www" / "o").write_text(text + "\n")
+        self.q.sendline("fetch -qo /tmp/o http://192.168.10.50:8000/o && sh /tmp/o ; echo @@FI-$?")
         self.q.expect(r"@@FI-(\d+)[\r\n]+", timeout=limit)
         codi, cos = self.q.match[1], self.q.before
         self.q.sendline("exit")

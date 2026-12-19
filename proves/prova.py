@@ -4,7 +4,7 @@ import shutil
 import sys
 import time
 
-from lab import CLAU_ROOT, LAB, Maquina, a, arriba, fallades, mira, sh, xarxa
+from lab import CLAU_ROOT, LAB, Maquina, a, arriba, fallades, mira, serveix, sh, xarxa
 
 
 def titol(t):
@@ -13,6 +13,7 @@ def titol(t):
 
 titol("Xarxa i primera engegada")
 xarxa()
+serveix()
 shutil.copy(LAB / "base.qcow2", LAB / "fw01.qcow2")
 fw = Maquina("fw01", LAB / "fw01.qcow2")
 t = time.time()
