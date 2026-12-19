@@ -93,7 +93,7 @@ time.sleep(1)
 def matriu(nom, files):
     titol(nom)
     for origen, ip, port, ha in files:
-        mira(f"{origen:6} → {ip}:{port} {'passa' if ha else 'no passa'}", arriba(origen, ip, port) == ha, fw.ordre("pfctl -sr | head -60")[1] if ha else "")
+        mira(f"{origen:6} → {ip}:{port} {'passa' if ha else 'no passa'}", arriba(origen, ip, port) == ha, fw.ordre("pfctl -sr | grep -v ipv6-icmp | tail -n +22; ifconfig | grep -A6 '^wg\\|^ovpn'; wg show")[1] if ha else "")
 
 
 matriu("Què passa de sèrie", [("pc01", "172.16.0.10", 80, True), ("pc01", "172.16.0.10", 22, True), ("pc01", "1.1.1.1", 443, True), ("pc01", "192.168.10.1", 443, True),

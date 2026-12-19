@@ -76,7 +76,8 @@ def openvpn(o, usuari):
     if not instancia:
         clau = o.get("openvpn/instances/gen_key")["key"]
         tls = o.afegeix("openvpn/instances/add_static_key", "statickey", mode="crypt", key=clau, description="teletreball")
-        o.afegeix("openvpn/instances/add", "instance", enabled="1", role="server", dev_type="tun", proto="udp4", port="1194", topology="subnet",
+        numero = o.get("openvpn/instances/get")["instance"]["vpnid"]
+        o.afegeix("openvpn/instances/add", "instance", vpnid=str(numero), enabled="1", role="server", dev_type="tun", proto="udp4", port="1194", topology="subnet",
                   server="10.98.0.0/24", push_route="172.16.0.0/24", cert=servidor, ca=ca, verify_client_cert="require",
                   remote_cert_tls="1", tls_key=tls, authmode="Local TOTP", strictusercn="1", username_as_common_name="1",
                   **{"data-ciphers": "AES-256-GCM,CHACHA20-POLY1305", "auth-gen-token": "28800", "description": "teletreball"})
