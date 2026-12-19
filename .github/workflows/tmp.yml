@@ -7,9 +7,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: c
+        uses: actions/cache@SHA
+        with: {path: /tmp/lab/preparat.qcow2, key: preparat-1}
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils python3-pexpect ethtool nmap wireguard-tools openvpn dnsutils >/dev/null 2>&1
-          proves/baixa.sh
-      - run: echo INICI; sudo python3 -u proves/prova.py
-      - if: always()
+          [ -f /tmp/lab/preparat.qcow2 ] || proves/baixa.sh
+      - run: echo INICI; sudo mkdir -p /tmp/lab; sudo python3 -u proves/prova.py; sudo chmod a+r /tmp/lab/*.qcow2
+      - if: failure()
         run: tail -c 5000 /tmp/lab/consola-fw01.txt

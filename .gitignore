@@ -1,0 +1,10 @@
+site/
+.venv/
+__pycache__/
+.cache/
+# Mai al repositori
+*.clau
+*.pem
+*.key
+*.qcow2
+config-*.xml
