@@ -1,0 +1,29 @@
+name: tmp
+on: {push: {branches: [proves]}}
+permissions: {contents: read}
+jobs:
+  t:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - run: |
+          ls -l /dev/kvm; nproc; free -g | head -2; df -h / | tail -1
+          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils python3-pexpect >/dev/null 2>&1; qemu-system-x86_64 --version | head -1
+          for m in https://pkg.opnsense.org/releases/26.7 https://mirror.dns-root.de/opnsense/releases/26.7 https://mirror.ams1.nl.leaseweb.net/opnsense/releases/26.7; do echo "== $m"; curl -fsSL -m 20 $m/ | grep -o 'href="[^"]*"' | head -30; done
+          cd /tmp; B=https://mirror.ams1.nl.leaseweb.net/opnsense/releases/26.7
+          time curl -fsSLO $B/OPNsense-26.7-nano-amd64.img.bz2 || curl -fsSLO https://pkg.opnsense.org/releases/26.7/OPNsense-26.7-nano-amd64.img.bz2; ls -l; curl -fsSL $B/OPNsense-26.7-checksums-amd64.sha256; sha256sum *.bz2
+          time bunzip2 *.bz2; qemu-img convert -O qcow2 *.img fw.qcow2; qemu-img resize fw.qcow2 12G
+          sudo chmod 666 /dev/kvm
+          cat > c.py <<'P'
+          import pexpect,sys,time
+          t=time.time()
+          q=pexpect.spawn('qemu-system-x86_64 -enable-kvm -cpu host -m 3072 -smp 2 -nographic -drive file=fw.qcow2,if=virtio -nic user,model=virtio-net-pci,mac=52:54:00:00:00:01 -nic user,model=virtio-net-pci,mac=52:54:00:00:00:02',encoding='utf-8',codec_errors='replace',timeout=400)
+          q.logfile_read=open('/tmp/serie.txt','w')
+          q.expect('login:'); print('LOGIN als',int(time.time()-t),'s')
+          q.sendline('root'); q.expect('assword:'); q.sendline('opnsense'); q.expect('Enter an option'); print(q.before[-2500:])
+          q.sendline('8'); q.expect('# $|root@.*[#%] ?'); 
+          for o in ['opnsense-version','uname -a','ifconfig -l','df -h /','ls /usr/local/etc/inc | head -50']:
+              q.sendline(o); q.expect('root@[^\n]*[#%] ?'); print(q.before)
+          q.terminate(force=True)
+          P
+          python3 c.py || tail -c 3000 /tmp/serie.txt
