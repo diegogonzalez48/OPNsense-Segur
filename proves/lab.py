@@ -91,7 +91,7 @@ class Maquina:
         for i in range(0, len(cos), 200):
             self.q.sendline(f"echo {cos[i:i + 200]} {'>' if i == 0 else '>>'} /tmp/o.b64")
             self.q.expect(r"root@[^\r\n]*[#%] ?")
-        self.q.sendline("openssl base64 -d < /tmp/o.b64 | sh 2>&1 ; echo @@FI-$?")
+        self.q.sendline("tr -d '\\n' < /tmp/o.b64 | openssl base64 -d -A | sh 2>&1 ; echo @@FI-$?")
         self.q.expect(r"@@FI-(\d+)[\r\n]+", timeout=limit)
         codi, cos = self.q.match[1], self.q.before
         self.q.sendline("exit")
