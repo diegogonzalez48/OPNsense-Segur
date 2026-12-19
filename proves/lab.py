@@ -1,4 +1,5 @@
 """Laboratori de proves: un OPNsense de debò amb KVM i equips en espais de noms de xarxa. Cal ser root."""
+import base64
 import json
 import pathlib
 import re
@@ -66,7 +67,7 @@ class Maquina:
             xarxes += ["-nic", f"tap,ifname={t},script=no,downscript=no,model=virtio-net-pci,mac=52:54:00:{n:02x}:00:{i:02x}"]
         self.q = pexpect.spawn("qemu-system-x86_64", ["-enable-kvm", "-cpu", "host", "-m", str(self.mem), "-smp", "2", "-nographic",
                                "-drive", f"file={self.disc},if=virtio", *xarxes], encoding="utf-8", codec_errors="replace",
-                               timeout=420, dimensions=(50, 160))
+                               timeout=200, dimensions=(50, 160))
         self.q.logfile_read = open(LAB / f"consola-{self.nom}.txt", "a", encoding="utf-8")
         self.q.expect("login:")
 
@@ -86,7 +87,11 @@ class Maquina:
         """Executa una ordre a la consola del sistema (opció 8) i torna al menú."""
         self.q.sendline("8")
         self.q.expect(r"root@[^\r\n]*[#%] ?")
-        self.q.sendline(f"( {text} ) ; echo @@FI-$?")
+        cos = base64.b64encode(text.encode()).decode()          # la consola de root és csh: l'ordre va sencera a sh
+        for i in range(0, len(cos), 200):
+            self.q.sendline(f"echo {cos[i:i + 200]} {'>' if i == 0 else '>>'} /tmp/o.b64")
+            self.q.expect(r"root@[^\r\n]*[#%] ?")
+        self.q.sendline("openssl base64 -d < /tmp/o.b64 | sh 2>&1 ; echo @@FI-$?")
         self.q.expect(r"@@FI-(\d+)[\r\n]+", timeout=limit)
         codi, cos = self.q.match[1], self.q.before
         self.q.sendline("exit")
@@ -105,7 +110,7 @@ class Maquina:
                   (r"(?:via DHCP6|WAN tracking|via SLAAC)\? \[[yYnN/]+\] ", "n"), (r"new \S+ IPv6 address\. Press <ENTER> for none:\s+> ", ""),
                   (r"enable the DHCP server[^\[]*\[[yYnN/]+\] ", "y" if dhcp else "n"),
                   (r"start address of the IPv4 client address range: ", (dhcp or [""])[0]), (r"end address of the IPv4 client address range: ", (dhcp or [""])[-1]),
-                  (r"(?:HTTPS to HTTP|web GUI certificate|access defaults)\? \[[yYnN/]+\] ", "n"), (r"press (?:<ENTER>|ENTER)[^\n]*", ""),
+                  (r"(?:HTTPS to HTTP|web GUI certificate|access defaults)\? \[[yYnN/]+\] ", "n"), (r"to continue[^\n]*", ""),
                   ("Enter an option: ", None)]
         for _ in range(30):
             i = self.q.expect([d[0] for d in dialeg], timeout=90)
