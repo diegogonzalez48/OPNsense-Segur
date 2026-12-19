@@ -87,12 +87,32 @@ class Maquina:
         self.q.sendline("8")
         self.q.expect(r"root@[^\r\n]*[#%] ?")
         self.q.sendline(f"( {text} ) ; echo @@FI-$?")
-        self.q.expect(r"@@FI-(\d+)\r?\n", timeout=limit)
+        self.q.expect(r"@@FI-(\d+)[\r\n]+", timeout=limit)
         codi, cos = self.q.match[1], self.q.before
         self.q.sendline("exit")
         self.q.expect("Enter an option: ")
         cos = re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", cos).replace("\r", "")
         return int(codi), "\n".join(cos.split("\n")[1:]).strip()
+
+    def adreca(self, numero, ip, bits, passarella=None, dhcp=None):
+        """Opció 2 del menú: posa l'adreça d'una interfície, com ho faria una persona."""
+        self.q.sendline("2")
+        dialeg = [("number of the interface to configure: ", str(numero)), (r"via DHCP\? \[[yYnN/]+\] ", "n"),
+                  (r"new \S+ IPv4 address\. Press <ENTER> for none:\s+> ", ip), (r"new \S+ IPv4 subnet bit count[^>]*> ", str(bits)),
+                  (r"upstream gateway address\.[^>]*<ENTER> for none:\s+> ", passarella or ""),
+                  (r"default IPv4 gateway\? \[[yYnN/]+\] ", "y"), (r"IPv4 name server, too\? \[[yYnN/]+\] ", "n"),
+                  (r"name server or press <ENTER> for none:\s+> ", "9.9.9.9"),
+                  (r"(?:via DHCP6|WAN tracking|via SLAAC)\? \[[yYnN/]+\] ", "n"), (r"new \S+ IPv6 address\. Press <ENTER> for none:\s+> ", ""),
+                  (r"enable the DHCP server[^\[]*\[[yYnN/]+\] ", "y" if dhcp else "n"),
+                  (r"start address of the IPv4 client address range: ", (dhcp or [""])[0]), (r"end address of the IPv4 client address range: ", (dhcp or [""])[-1]),
+                  (r"(?:HTTPS to HTTP|web GUI certificate|access defaults)\? \[[yYnN/]+\] ", "n"), (r"press (?:<ENTER>|ENTER)[^\n]*", ""),
+                  ("Enter an option: ", None)]
+        for _ in range(30):
+            i = self.q.expect([d[0] for d in dialeg], timeout=90)
+            if dialeg[i][1] is None:
+                return
+            self.q.sendline(dialeg[i][1])
+        raise RuntimeError("El diàleg de l'opció 2 no s'acaba")
 
     def api(self, ip):
         """Crea una clau d'API per a root i torna el client, que només confia en el certificat d'aquest tallafocs."""
