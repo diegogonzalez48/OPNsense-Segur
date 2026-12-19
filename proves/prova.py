@@ -7,94 +7,20 @@ import json
 import os
 import pathlib
 import re
-import shutil
 import struct
 import subprocess
 import sys
 import time
 
-import pexpect
-
-from lab import CLAU_ROOT, LAB, Maquina, a, arriba, fallades, mira, serveix, sh, xarxa
+from instal import EX, api, laboratori, matriu, tallafocs, titol
+from lab import LAB, a, arriba, fallades, mira, sh
 from lab_php import php
 from opn import Opn
 
-EX = pathlib.Path(__file__).resolve().parent.parent / "exemples"
-
-
-def titol(t):
-    print(f"\n########## {t}", flush=True)
-
-
-titol("Xarxa i primera engegada")
-xarxa()
-serveix()
-PREPARAT = LAB / "preparat.qcow2"          # per no repetir la instal·lació cada vegada mentre es desenvolupa
-if PREPARAT.exists():
-    shutil.copy(PREPARAT, LAB / "fw01.qcow2")
-    fw = Maquina("fw01", LAB / "fw01.qcow2")
-    fw.engega()
-    fw.entra(CLAU_ROOT)
-else:
-    shutil.copy(LAB / "base.qcow2", LAB / "fw01.qcow2")
-    fw = Maquina("fw01", LAB / "fw01.qcow2")
-    t = time.time()
-    fw.engega()
-    print(f"engega en {time.time() - t:.0f} s")
-    fw.entra()
-
-    titol("Consola: contrasenya, interfícies i adreces")
-    fw.q.sendline("3")
-    fw.respon([(r"\[y/N\]: ", "y"), ("password: ", CLAU_ROOT), ("password: ", CLAU_ROOT)])
-    fw.q.expect("Enter an option: ", timeout=60)
-    fw.q.sendline("1")
-    for _ in range(14):
-        i = fw.q.expect([r"LAGGs now\? \[y/N\]: ", r"VLANs now\? \[y/N\]: ", r"WAN interface name[^:]*: ", r"LAN interface name[^:]*: ",
-                         r"Optional interface 1 name[^:]*: ", r"Optional interface 2 name[^:]*: ", r"proceed\? \[y/N\]: ", "Enter an option: "])
-        if i == 7:
-            break
-        fw.q.sendline(["n", "n", "vtnet1", "vtnet0", "vtnet2", "", "y"][i])
-    fw.q.sendline("2")
-    fw.q.expect("number of the interface to configure: ")
-    print(fw.q.before[-400:])
-    fw.q.sendline("")
-    fw.q.expect("Enter an option: ")
-    ordre = {"LAN": 1, "OPT1": 2, "WAN": 3}
-    fw.adreca(ordre["LAN"], "192.168.10.1", 24, dhcp=("192.168.10.100", "192.168.10.199"))
-    fw.adreca(ordre["OPT1"], "172.16.0.1", 24)
-    fw.adreca(ordre["WAN"], "10.0.0.2", 24, passarella="10.0.0.1")
-    print(fw.ordre("ifconfig | grep -E '^vt|inet '; netstat -rn4 | head; host -t A pkg.opnsense.org")[1])
-
-    titol("Actualitzar fins a l'última 26.7")
-    t = time.time()
-    print(fw.ordre("opnsense-version; opnsense-update -bkp 2>&1 | tail -n 5", 900)[1])
-    fw.q.sendline("6")
-    fw.respon([(r"\[y/N\]: ", "y")])
-    fw.q.expect("login:", timeout=600)
-    fw.entra(CLAU_ROOT)
-    print(fw.ordre("opnsense-version; opnsense-version kernel; uname -r; openssl version")[1], f"({time.time() - t:.0f} s)")
-    fw.q.sendline("5")
-    fw.respon([(r"\[y/N\]: ", "y")])
-    fw.q.expect(pexpect.EOF, timeout=180)
-    shutil.copy(LAB / "fw01.qcow2", PREPARAT)
-    fw.engega()
-    fw.entra(CLAU_ROOT)
-version = fw.ordre("opnsense-version -v")[1]
-print("versió:", version)
-
-titol("API i interfícies")
-o = fw.api("192.168.10.1")
-os.environ.update(OPN_URL="https://192.168.10.1", OPN_CLAU=str(LAB / "fw01.clau"), OPN_CERT=str(LAB / "fw01.pem"))
-a("web01", "mkdir -p /tmp/www; echo intranet > /tmp/www/index.html; cd /tmp/www; for p in 80 443 22; do (python3 -m http.server $p >/dev/null 2>&1 &) ; done")
-a("pc01", "for p in 22 445; do (python3 -m http.server $p --directory /tmp/www >/dev/null 2>&1 &) ; done")
-time.sleep(1)
-
-
-def matriu(nom, files):
-    titol(nom)
-    for origen, ip, port, ha in files:
-        mira(f"{origen:6} → {ip}:{port} {'passa' if ha else 'no passa'}", arriba(origen, ip, port) == ha, fw.ordre("pfctl -sr | grep -v ipv6-icmp | tail -n +22; ifconfig | grep -A6 '^wg\\|^ovpn'; wg show")[1] if ha else "")
-
+laboratori()
+fw = tallafocs()
+print("versió:", fw.ordre("opnsense-version -v")[1])
+o = api(fw)
 
 matriu("Què passa de sèrie", [("pc01", "172.16.0.10", 80, True), ("pc01", "172.16.0.10", 22, True), ("pc01", "1.1.1.1", 443, True), ("pc01", "192.168.10.1", 443, True),
        ("web01", "1.1.1.1", 443, False), ("web01", "192.168.10.20", 445, False), ("web01", "172.16.0.1", 443, False), ("kali", "10.0.0.2", 443, False)])
@@ -115,7 +41,7 @@ mira("pc01 encara veu l'administració: hi ha la regla contra bloquejos", arriba
 php(fw, "$config['system']['webgui']['noantilockout'] = true;", "configctl filter reload")
 mira("sense aquella regla, pc01 ja no la veu", not arriba("pc01", "192.168.10.1", 443))
 mira("i l'equip d'administració, sí", "system" in str(o.get("core/system/status")))
-r = o.post("diagnostics/firewall/log", {}) if False else o.get("diagnostics/firewall/log?limit=200")
+r = o.get("diagnostics/firewall/log?limit=200")
 mira("el registre ensenya què s'ha blocat", any(x.get("action") == "block" and x.get("src") == "172.16.0.10" for x in r), str(r)[:400])
 
 titol("DNS: noms interns, llista de bloqueig i DNS over TLS")
@@ -176,6 +102,7 @@ pathlib.Path("/tmp/psk").write_text(psk)
 pathlib.Path("/tmp/psk").chmod(0o600)
 t = a("remot", f"ip link add wg0 type wireguard && wg set wg0 private-key /tmp/remot.key peer {pub} preshared-key /tmp/psk endpoint 10.0.0.2:51820 allowed-ips 10.99.0.1/32,172.16.0.0/24 persistent-keepalive 5 && ip addr add 10.99.0.2/32 dev wg0 && ip link set wg0 mtu 1420 up && ip route add 10.99.0.1 dev wg0 && ip route add 172.16.0.0/24 dev wg0; sleep 6; wg show wg0 latest-handshakes")[1]
 mira("connexió feta", t.split()[-1:] not in ([], ["0"]), t)
+print(re.sub(r"[A-Za-z0-9+/]{43}=", "(clau)", t), re.sub(r"[A-Za-z0-9+/]{43}=", "(clau)", fw.ordre("wg show")[1]))
 matriu("què passa per WireGuard", [("remot", "10.99.0.1", 443, True), ("remot", "172.16.0.10", 22, True), ("remot", "172.16.0.10", 443, False), ("remot", "10.0.0.2", 443, False)])
 t = a("kali", "nmap -sU -p 51820,1194 -n -Pn 10.0.0.2 | grep udp")[1]
 mira("des de fora no es nota que hi és", "open " not in t, t)
@@ -269,6 +196,6 @@ for cami in ("firewall/filter/search_rule", "core/backup/providers", "auth/user/
         be = " 403 " in str(e)
     mira(f"suport no pot fer servir {cami}", be)
 
-sh("pkill qemu-system", ok=False)
+fw.q.close(force=True)
 print(f"\n{len(fallades)} fallades")
 sys.exit(len(fallades) > 0)

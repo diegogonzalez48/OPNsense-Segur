@@ -1,0 +1,284 @@
+<?xml version="1.0"?>
+<!-- Configuració FICTÍCIA del lab 2. Adreces, usuaris i contrasenyes inventats: no la facis servir enlloc més. -->
+<opnsense>
+  <theme>opnsense</theme>
+  <system>
+    <optimization>normal</optimization>
+    <hostname>fw-heretat</hostname>
+    <domain>empresa.lab</domain>
+    <dnsallowoverride>0</dnsallowoverride>
+    <dnsallowoverride_exclude />
+    <group>
+      <name>admins</name>
+      <description>System Administrators</description>
+      <scope>system</scope>
+      <gid>1999</gid>
+      <member>0,2000</member>
+      <priv>page-all</priv>
+    </group>
+    <user>
+      <name>root</name>
+      <descr>System Administrator</descr>
+      <scope>system</scope>
+      <groupname>admins</groupname>
+      <password>$2y$10$YRVoF4SgskIsrXOvOQjGieB9XqHPRra9R7d80B3BZdbY/j21TwBfS</password>
+      <uid>0</uid>
+    </user>
+    <user>
+      <name>tecnic.extern</name>
+      <descr>Tècnic de l'empresa anterior</descr>
+      <scope>user</scope>
+      <password>$2y$10$95B1/rVcQtLV/7.C7pQENuWG2S8QmFy8XxCONER/HL.EnbtT7g3d.</password>
+      <uid>2000</uid>
+    </user>
+    <timezone>Europe/Madrid</timezone>
+    <timeservers>0.opnsense.pool.ntp.org 1.opnsense.pool.ntp.org 2.opnsense.pool.ntp.org 3.opnsense.pool.ntp.org</timeservers>
+    <webgui>
+      <protocol>http</protocol>
+    </webgui>
+    <disablenatreflection>yes</disablenatreflection>
+    <usevirtualterminal>1</usevirtualterminal>
+    <disableconsolemenu />
+    <ipv6allow>1</ipv6allow>
+    <powerd_ac_mode>hadp</powerd_ac_mode>
+    <powerd_battery_mode>hadp</powerd_battery_mode>
+    <powerd_normal_mode>hadp</powerd_normal_mode>
+    <bogons>
+      <interval>monthly</interval>
+    </bogons>
+    <pf_share_forward>1</pf_share_forward>
+    <lb_use_sticky>1</lb_use_sticky>
+    <ssh>
+      <group>admins</group>
+      <enabled>enabled</enabled>
+      <passwordauth>1</passwordauth>
+      <permitrootlogin>1</permitrootlogin>
+    </ssh>
+    <dnsserver>9.9.9.9</dnsserver>
+  </system>
+  <interfaces>
+    <wan>
+      <enable>1</enable>
+      <descr>WAN</descr>
+      <if>vtnet1</if>
+      <ipaddr>10.0.0.2</ipaddr>
+      <subnet>24</subnet>
+      <gateway>WAN_GW</gateway>
+    </wan>
+    <lan>
+      <enable>1</enable>
+      <descr>LAN</descr>
+      <if>vtnet0</if>
+      <ipaddr>192.168.10.1</ipaddr>
+      <subnet>24</subnet>
+    </lan>
+    <opt1>
+      <enable>1</enable>
+      <descr>DMZ</descr>
+      <if>vtnet2</if>
+      <ipaddr>172.16.0.1</ipaddr>
+      <subnet>24</subnet>
+    </opt1>
+  </interfaces>
+  <dnsmasq>
+    <enable>1</enable>
+    <port>53053</port>
+    <interface>lan</interface>
+    <dhcp_ranges>
+      <interface>lan</interface>
+      <start_addr>192.168.10.100</start_addr>
+      <end_addr>192.168.10.199</end_addr>
+    </dhcp_ranges>
+  </dnsmasq>
+  <unbound>
+    <enable>1</enable>
+  </unbound>
+  <nat>
+    <outbound>
+      <mode>automatic</mode>
+    </outbound>
+    <rule>
+      <sequence>100</sequence>
+      <disabled>0</disabled>
+      <interface>wan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <protocol>tcp</protocol>
+      <source>
+        <network>any</network>
+      </source>
+      <destination>
+        <network>wanip</network>
+        <port>80</port>
+      </destination>
+      <target>172.16.0.10</target>
+      <descr>web publicat</descr>
+      <local-port>80</local-port>
+      <pass>pass</pass>
+      <log>0</log>
+    </rule>
+    <rule>
+      <sequence>110</sequence>
+      <disabled>0</disabled>
+      <interface>wan</interface>
+      <ipprotocol>inet</ipprotocol>
+      <protocol>tcp</protocol>
+      <source>
+        <network>any</network>
+      </source>
+      <destination>
+        <network>wanip</network>
+        <port>3389</port>
+      </destination>
+      <target>192.168.10.20</target>
+      <descr>escriptori del cap, per si un dia treballa des de casa</descr>
+      <local-port>3389</local-port>
+      <pass>pass</pass>
+      <log>0</log>
+    </rule>
+  </nat>
+  <filter>
+  </filter>
+  <syslog>
+    <nologdefaultblock>1</nologdefaultblock>
+  </syslog>
+  <rrd>
+    <enable />
+  </rrd>
+  <ntpd>
+    <prefer>0.opnsense.pool.ntp.org</prefer>
+    <ispool>0.opnsense.pool.ntp.org 1.opnsense.pool.ntp.org 2.opnsense.pool.ntp.org 3.opnsense.pool.ntp.org</ispool>
+  </ntpd>
+  <OPNsense>
+    <Firewall>
+      <Filter>
+        <rules>
+          <rule>
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>100</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <tcpflags_any>0</tcpflags_any>
+            <description>Default allow LAN to any rule</description>
+            <destination_port />
+          </rule>
+          <rule>
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>110</sequence>
+            <action>block</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>lan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <source_net>lan</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>opt1</destination_net>
+            <destination_not>0</destination_not>
+            <disablereplyto>0</disablereplyto>
+            <log>1</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <tcpflags_any>0</tcpflags_any>
+            <description>la LAN no pot entrar per SSH a la DMZ</description>
+            <destination_port>22</destination_port>
+          </rule>
+          <rule>
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>200</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>opt1</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>any</protocol>
+            <source_net>opt1</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>any</destination_net>
+            <destination_not>0</destination_not>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <tcpflags_any>0</tcpflags_any>
+            <description>la DMZ necessita actualitzar-se</description>
+            <destination_port />
+          </rule>
+          <rule>
+            <enabled>1</enabled>
+            <statetype>keep</statetype>
+            <state-policy />
+            <sequence>300</sequence>
+            <action>pass</action>
+            <quick>1</quick>
+            <interfacenot>0</interfacenot>
+            <interface>wan</interface>
+            <direction>in</direction>
+            <ipprotocol>inet</ipprotocol>
+            <protocol>TCP</protocol>
+            <source_net>any</source_net>
+            <source_not>0</source_not>
+            <source_port />
+            <destination_net>(self)</destination_net>
+            <destination_not>0</destination_not>
+            <disablereplyto>0</disablereplyto>
+            <log>0</log>
+            <allowopts>0</allowopts>
+            <nosync>0</nosync>
+            <nopfsync>0</nopfsync>
+            <statetimeout />
+            <tcpflags_any>0</tcpflags_any>
+            <description>TEMPORAL - proveïdor, treure dilluns</description>
+            <destination_port />
+          </rule>
+        </rules>
+        <snatrules />
+        <npt />
+        <onetoone />
+      </Filter>
+    </Firewall>
+    <Gateways>
+      <gateway_item>
+        <disabled>0</disabled>
+        <name>WAN_GW</name>
+        <descr>Sortida a internet</descr>
+        <interface>wan</interface>
+        <ipprotocol>inet</ipprotocol>
+        <gateway>10.0.0.1</gateway>
+        <defaultgw>1</defaultgw>
+        <monitor_disable>1</monitor_disable>
+        <priority>255</priority>
+        <weight>1</weight>
+      </gateway_item>
+    </Gateways>
+  </OPNsense>
+</opnsense>

@@ -5,6 +5,7 @@ jobs:
   t:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
+    strategy: {fail-fast: false, matrix: {p: [prova, prova_heretat, prova_ha]}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: c
@@ -13,6 +14,6 @@ jobs:
       - run: |
           sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils python3-pexpect ethtool nmap wireguard-tools openvpn dnsutils busybox >/dev/null 2>&1
           [ -f /tmp/lab/preparat.qcow2 ] || proves/baixa.sh
-      - run: echo INICI; sudo mkdir -p /tmp/lab; sudo python3 -u proves/prova.py; sudo chmod a+r /tmp/lab/*.qcow2
+      - run: echo INICI; sudo mkdir -p /tmp/lab; sudo python3 -u proves/${{ matrix.p }}.py; sudo chmod a+r /tmp/lab/*.qcow2
       - if: failure()
-        run: tail -c 5000 /tmp/lab/consola-fw01.txt
+        run: tail -c 5000 /tmp/lab/consola-fw0*.txt

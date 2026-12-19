@@ -13,7 +13,7 @@ from opn import Opn  # noqa: E402
 
 LAB = pathlib.Path("/tmp/lab")
 CLAU_ROOT = "Laboratori-2026-sense-valor"
-XARXES = {"lan": "192.168.10.50/24", "wan": "10.0.0.1/24", "dmz": None}
+XARXES = {"lan": "192.168.10.50/24", "wan": "10.0.0.1/24", "dmz": None, "sync": None}
 EQUIPS = {  # nom: (xarxa, adreça, passarel·la)
     "pc01": ("lan", "192.168.10.20/24", "192.168.10.1"),
     "web01": ("dmz", "172.16.0.10/24", "172.16.0.1"),
@@ -41,7 +41,8 @@ def xarxa():
         if ip:
             sh(f"ip addr add {ip} dev br-{nom}")
     sh("sysctl -qw net.ipv4.ip_forward=1 net.bridge.bridge-nf-call-iptables=0", ok=False)
-    sh("iptables -t nat -A POSTROUTING -s 10.0.0.0/24 ! -d 10.0.0.0/24 -j MASQUERADE; iptables -I FORWARD -j ACCEPT")
+    sh("iptables -t nat -A POSTROUTING -s 10.0.0.0/24 ! -d 10.0.0.0/24 -j MASQUERADE; iptables -I FORWARD -j ACCEPT; "
+       "iptables -I FORWARD -s 10.0.0.0/24 -d 192.168.0.0/16 -j REJECT; iptables -I FORWARD -s 10.0.0.0/24 -d 172.16.0.0/12 -j REJECT")
     for nom, (zona, ip, via) in EQUIPS.items():
         sh(f"ip netns add {nom}; ip link add v-{nom} type veth peer name eth0 netns {nom}; ip link set v-{nom} master br-{zona} up; "
            f"ip -n {nom} addr add {ip} dev eth0; ip -n {nom} link set eth0 up; ip -n {nom} link set lo up; "
