@@ -61,7 +61,7 @@ mira("les regles han arribat a fw02", len(n) == 10, str(n))
 matriu("Amb els dos en marxa", [("pc01", "172.16.0.10", 80, True), ("pc01", "172.16.0.10", 22, False), ("web01", "192.168.10.20", 445, False), ("kali", "10.0.0.2", 80, True)])
 
 titol("Es talla la corrent de fw01 enmig d'una baixada")
-baixada = subprocess.Popen(["ip", "netns", "exec", "pc01", "curl", "-s", "--limit-rate", "200k", "-o", "/tmp/rebut", "-w", "%{http_code} %{size_download} %{local_port}", "http://203.0.113.10/gran"],
+baixada = subprocess.Popen(["ip", "netns", "exec", "pc01", "curl", "-s", "-m", "75", "--limit-rate", "200k", "-o", "/tmp/rebut", "-w", "%{http_code} %{size_download} %{local_port}", "http://203.0.113.10/gran"],
                            stdout=subprocess.PIPE, text=True)
 ping = subprocess.Popen(["ip", "netns", "exec", "pc01", "ping", "-i", "0.2", "-w", "25", "192.168.10.1"], stdout=subprocess.PIPE, text=True)
 time.sleep(6)
@@ -69,6 +69,8 @@ s1, s2 = fw1.ordre("pfctl -ss | grep 203.0.113.10")[1], fw2.ordre("pfctl -ss | g
 print(s1, "\n---\n", s2)
 mira("fw02 ja coneix la connexió", "203.0.113.10:80" in s2, s2)
 fw1.q.kill(9)
+time.sleep(8)
+print(paper(fw2), fw2.ordre("pfctl -ss -vv | grep -A3 203.0.113.10; timeout 3 tcpdump -c 12 -ni vtnet1 host 203.0.113.10; timeout 3 tcpdump -c 12 -ni vtnet0 host 203.0.113.10")[1], sh("bridge fdb show | grep 00:00:5e; ip neigh"))
 t = baixada.communicate(timeout=90)[0]
 mira("la baixada acaba sencera", t.startswith("200 6000000"), t)
 t = ping.communicate(timeout=60)[0]

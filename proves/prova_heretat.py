@@ -19,7 +19,8 @@ def audita(fitxer):
 laboratori()
 fw = tallafocs()
 titol("Es restaura la còpia heretada")
-(LAB / "www" / "h.xml").write_bytes((L2 / "heretat.xml").read_bytes())
+(LAB / "www" / "h.xml").write_text(   # la consola d'aquestes proves va pel port sèrie
+    (L2 / "heretat.xml").read_text().replace("<system>", "<system><primaryconsole>serial</primaryconsole><serialspeed>115200</serialspeed>", 1))
 print(fw.ordre("fetch -qo /conf/config.xml http://192.168.10.50:8000/h.xml && ls -l /conf/config.xml")[1])
 fw.q.sendline("6")
 fw.respon([(r"\[y/N\]: ", "y")])
