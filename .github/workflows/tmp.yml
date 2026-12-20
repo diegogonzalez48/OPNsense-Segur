@@ -5,7 +5,7 @@ jobs:
   t:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {p: [prova_ansible, prova_ha, prova_consola, prova_heretat]}}
+    strategy: {fail-fast: false, matrix: {p: [prova_dns]}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: c
