@@ -52,12 +52,16 @@ nav:
       - "L9 · WireGuard": l09-wireguard.md
       - "L10 · OpenVPN amb doble factor": l10-openvpn.md
       - "L11 · Usuaris i bastionatge": l11-bastionatge.md
-  - "5 · Laboratoris":
+  - "5 · Connectar-lo amb la resta":
+      - "L12 · DNS dinàmic i Let's Encrypt": l12-certificat.md
+      - "L13 · Els usuaris de l'empresa": l13-usuaris.md
+      - "L14 · Registres, NetFlow i Grafana": l14-registres.md
+  - "6 · Laboratoris":
       - "Lab 1 · De zero a tres zones": labs/lab1-zones.md
       - "Lab 2 · El tallafocs heretat": labs/lab2-heretat.md
       - "Lab 3 · Teletreball": labs/lab3-teletreball.md
       - "Lab 4 · Porpra": labs/lab4-porpra.md
-  - "6 · Ampliació":
+  - "7 · Ampliació":
       - "A1 · Alta disponibilitat": ampliacio/a1-ha.md
       - "A2 · API i Ansible": ampliacio/a2-api.md
       - "A3 · De la 26.7 a la 27.1": ampliacio/a3-27.1.md

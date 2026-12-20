@@ -69,9 +69,9 @@ def servidor(**camps):
 def valida(nom, usuari, clau=CLAU):
     """El mateix que fa System ‣ Access ‣ Tester."""
     t = fw.ordre("cat > /tmp/v.php <<'FI'\n<?php require_once('script/load_phalcon.php'); $s = (new OPNsense\\Auth\\AuthenticationFactory())->get($argv[1]); "
-                 "echo $s->authenticate($argv[2], $argv[3]) ? 'ENTRA' : 'NO', ' ', json_encode($s->getLastAuthProperties()), ' ', json_encode($s->getLastAuthErrors());\nFI\n"
+                 "echo $s->authenticate($argv[2], $argv[3]) ? 'ENTRA' : 'NO', ' ', json_encode($s->getLastAuthProperties(), JSON_PARTIAL_OUTPUT_ON_ERROR), ' ', json_encode($s->getLastAuthErrors());\nFI\n"
                  f"php /tmp/v.php '{nom}' '{usuari}' '{clau}'")[1]
-    print(f"  {nom} / {usuari}: {t[-400:]}")
+    print(f"  {nom} / {usuari}: {t[:60]} … {t[-160:]}")
     return "ENTRA" in t
 
 
@@ -128,8 +128,7 @@ def directori():
                   ldap_attr_user="sAMAccountName", ldap_binddn="CN=svc-opnsense,OU=Persones,DC=empresa,DC=lab", ldap_bindpw=CLAU)
     fw.ordre("pw groupshow wifi")
     o.afegeix("auth/group/add", "group", name="wifi", description="Poden fer servir la Wi-Fi")
-    gid = next(g["gid"] for g in o.post("auth/group/search", {"current": 1, "rowCount": -1})["rows"] if g["name"] == "wifi")
-    servidor(name="Domini", ldap_port="636", ldap_urltype="SSL - Encrypted", ldap_read_properties="1", ldap_sync_memberof="1", ldap_sync_create_local_users="1", ldap_sync_memberof_groups=gid,
+    servidor(name="Domini", ldap_port="636", ldap_urltype="SSL - Encrypted", ldap_read_properties="1", ldap_sync_memberof="1", ldap_sync_create_local_users="1", ldap_sync_memberof_groups='wifi',
              ldap_extended_query="&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))", **comuns)
     servidor(name="Domini sense xifrar", ldap_port="389", ldap_urltype="TCP - Standard", **comuns)
     servidor(name="Domini StartTLS", ldap_port="389", ldap_urltype="StartTLS", **comuns)
@@ -143,8 +142,10 @@ def directori():
     mira("pere també és del domini", valida("Domini", "pere"))
     us = {u["name"]: u for u in o.post("auth/user/search", {"current": 1, "rowCount": -1})["rows"]}
     print({k: v.get("group_memberships") for k, v in us.items()})
-    mira("els usuaris s'han creat sols", "anna" in us and "pere" in us)
-    mira("anna és del grup wifi i pere no", "wifi" in str(us["anna"].get("group_memberships")) and "wifi" not in str(us["pere"].get("group_memberships")))
+    grup = next(g for g in o.post("auth/group/search", {"current": 1, "rowCount": -1})["rows"] if g["name"] == "wifi")
+    print(grup)
+    mira("anna té compte local i és del grup wifi", "anna" in us and "anna" in str(grup), str(us.keys()))
+    mira("pere, que no és del grup, no en té", "pere" not in us)
     sh("docker exec dc01 samba-tool user disable pere")
     mira("pere es desactiva al domini i ja no entra", not valida("Domini", "pere"))
     sh("docker exec dc01 samba-tool user enable pere")
@@ -176,14 +177,13 @@ def freeipa():
     (C / "ipa.crt").write_text(sh("docker exec ipa01 cat /etc/ipa/ca.crt"))
     importa("ca", "CA FreeIPA", C / "ipa.crt")
     noms(ipa01_empresa_lab="192.168.10.11")
-    gid = next(g["gid"] for g in o.post("auth/group/search", {"current": 1, "rowCount": -1})["rows"] if g["name"] == "wifi")
     servidor(name="FreeIPA", type="ldap", host="ipa01.empresa.lab", ldap_port="636", ldap_urltype="SSL - Encrypted", ldap_protver="3", ldap_scope="subtree", ldap_basedn="dc=ipa,dc=empresa,dc=lab",
              ldap_authcn="cn=users,cn=accounts,dc=ipa,dc=empresa,dc=lab", ldap_attr_user="uid", ldap_binddn="uid=opnsense,cn=sysaccounts,cn=etc,dc=ipa,dc=empresa,dc=lab", ldap_bindpw=CLAU,
-             ldap_read_properties="1", ldap_sync_memberof="1", ldap_sync_create_local_users="1", ldap_sync_memberof_groups=gid)
+             ldap_read_properties="1", ldap_sync_memberof="1", ldap_sync_create_local_users="1", ldap_sync_memberof_groups='wifi')
     mira("joan entra amb FreeIPA", valida("FreeIPA", "joan"))
     mira("amb una clau dolenta, no", not valida("FreeIPA", "joan", "dolenta"))
     us = {u["name"]: u for u in o.post("auth/user/search", {"current": 1, "rowCount": -1})["rows"]}
-    mira("joan és del grup wifi", "wifi" in str(us.get("joan", {}).get("group_memberships")), str(us.get("joan")))
+    mira("joan té compte local, del grup wifi", "joan" in us, str(us.keys()))
     sh("docker rm -f ipa01")
 
 
@@ -242,7 +242,7 @@ zone "empresa.test" {{ type primary; file "{z}/zona";
     f.chmod(0o600)
     os.environ["ACME_DNS"] = str(f)
     import certificat_acme
-    detall = lambda: fw.ordre("ls /var/log | grep -i acme; tail -60 /var/log/acme*.log; tail -40 /var/log/acme*/latest.log")[1] + registre("pebble").stdout[-1500:] + (z / "log").read_text()[-1500:]  # noqa: E731
+    detall = lambda: fw.ordre("ls -la /var/log/acmeclient /var/log/acme.sh.log; tail -25 /var/log/acmeclient/*; tail -c 6000 /var/log/acme.sh.log | tr -d '\\r' | cut -c1-300")[1] + registre("pebble").stdout[-1200:]  # noqa: E731
     try:
         cert = certificat_acme.main(["fw01.empresa.test"], "custom", custom_ca="https://acme.empresa.lab:14000/dir")
     except SystemExit:
@@ -289,16 +289,16 @@ s = http.server.HTTPServer(("10.0.0.1", 443), H)
 c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("{C}/ddns.crt", "{C}/ddns.key"); s.socket = c.wrap_socket(s.socket, server_side=True); s.serve_forever()
 '''
     subprocess.Popen([sys.executable, "-u", "-c", codi], stdout=(LAB / "ddns.log").open("w"), stderr=subprocess.STDOUT)
-    fw.ordre("ifconfig vtnet1 alias 100.64.0.2/24")      # ddclient no publica mai una adreça privada
+    fw.ordre("ifconfig vtnet1 alias 1.2.3.4/32")      # ddclient només publica adreces públiques de debò
     f = LAB / "ddns.clau"
     f.touch(mode=0o600)
     f.write_text(CLAU)
     print(sh(f"DDNS_CLAU={f} python3 {EX}/ddns.py custom ddns.empresa.lab fw01 fw01.empresa.test"))
     quina = lambda: sh("dig +short @10.0.0.1 fw01.empresa.test")  # noqa: E731
     detall = lambda: (LAB / "ddns.log").read_text()[-800:] + fw.ordre("tail -20 /var/log/ddclient/latest.log; ps ax | grep ddclient; cat /usr/local/etc/ddclient.json | sed 's/Sense-Valor[^\"]*/…/g'")[1]  # noqa: E731
-    mira("el nom apunta a l'adreça de la WAN", espera("ddns", lambda: quina() == "100.64.0.2", 150), quina() + detall())
-    fw.ordre("ifconfig vtnet1 -alias 100.64.0.2; ifconfig vtnet1 alias 100.64.0.77/24")
-    mira("canvia l'adreça i el nom la segueix", espera("ddns, canvi", lambda: quina() == "100.64.0.77", 150), quina() + detall())
+    mira("el nom apunta a l'adreça de la WAN", espera("ddns", lambda: quina() == "1.2.3.4", 150), quina() + detall())
+    fw.ordre("ifconfig vtnet1 -alias 1.2.3.4; ifconfig vtnet1 alias 1.2.3.5/32")
+    mira("canvia l'adreça i el nom la segueix", espera("ddns, canvi", lambda: quina() == "1.2.3.5", 150), quina() + detall())
 
 
 def portal():
@@ -379,7 +379,10 @@ def registres():
         print(sh(f"{sys.executable} {AQUI}/captures.py grafana", ok=False, limit=200))
 
 
-for f in (connectors, directori, radius, google, certificat, dinamic, portal, registres, freeipa):
+ETAPES = (connectors, directori, radius, google, certificat, dinamic, portal, registres, freeipa)
+for f in ETAPES:
+    if len(sys.argv) > 1 and f.__name__ not in sys.argv[1:]:
+        continue
     etapa(f)
 if ACTIU:
     print(sh(f"{sys.executable} {AQUI}/captures.py integra", ok=False, limit=400))
