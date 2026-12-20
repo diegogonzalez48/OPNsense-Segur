@@ -1,0 +1,13 @@
+name: noms
+on: {push: {branches: [proves]}}
+permissions: {contents: read}
+jobs:
+  n:
+    runs-on: ubuntu-26.04
+    steps:
+      - run: |
+          echo INICI
+          for m in https://mirror.ams1.nl.leaseweb.net/opnsense https://mirror.dns-root.de/opnsense https://pkg.opnsense.org; do
+          for f in OPNsense-26.7-checksums-amd64.sha256 OPNsense-26.7-OpenSSL-checksums-amd64.sha256 OPNsense-26.7-nano-amd64.img.sig OPNsense-26.7-nano-amd64.img.bz2.sig OPNsense-26.7-nano-amd64.sig OPNsense-26.7.pub OPNsense-26.7-amd64.pub; do
+            printf '%s %s %s\n' "$(curl -sIL -o /dev/null -w '%{http_code}' $m/releases/26.7/$f)" $m $f; done; done
+          curl -s https://pkg.opnsense.org/releases/mirror/README | tail -40

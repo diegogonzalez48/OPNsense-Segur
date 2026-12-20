@@ -1,0 +1,47 @@
+---
+# La política de la DMZ, com a codi. Es pot executar tantes vegades com calgui.
+#   ansible-galaxy collection install -r requirements.yml
+#   ansible-playbook dmz.yml -e clau_api=$OPN_CLAU -e cert=$OPN_CERT
+- name: DMZ amb el mínim permès
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  vars:
+    tallafocs: OPNsense.internal # el nom que hi ha al certificat, no l'adreça
+  module_defaults:
+    group/oxlorg.opnsense.all:
+      firewall: "{{ tallafocs }}"
+      api_credential_file: "{{ clau_api }}"
+      ssl_ca_file: "{{ cert }}"
+  tasks:
+    - name: Àlies
+      oxlorg.opnsense.alias:
+        name: "{{ item.nom }}"
+        type: "{{ item.tipus }}"
+        content: "{{ item.contingut }}"
+        description: "{{ item.text }}"
+      loop:
+        - {nom: XARXES_PRIVADES, tipus: network, contingut: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16], text: Tot el que no és internet}
+        - {nom: SERVIDORS_WEB, tipus: host, contingut: [172.16.0.10], text: Servidors publicats}
+      loop_control:
+        label: "{{ item.nom }}"
+
+    - name: Regles, en ordre
+      oxlorg.opnsense.rule:
+        sequence: "{{ 100 + 10 * posicio }}"
+        interface: [opt1]
+        action: "{{ item.accio }}"
+        protocol: "{{ item.protocol | default('any') }}"
+        source_net: "{{ item.origen }}"
+        destination_net: "{{ item.desti }}"
+        destination_port: "{{ item.port | default(omit) }}"
+        log: "{{ item.accio == 'block' }}"
+        description: "ANSIBLE · {{ item.text }}"
+        match_fields: [description]
+      loop:
+        - {accio: pass, protocol: UDP, origen: opt1, desti: (self), port: 53, text: DNS}
+        - {accio: block, origen: any, desti: XARXES_PRIVADES, text: la DMZ no entra enlloc}
+        - {accio: pass, protocol: TCP, origen: SERVIDORS_WEB, desti: any, port: 443, text: actualitzacions}
+      loop_control:
+        index_var: posicio
+        label: "{{ item.text }}"
