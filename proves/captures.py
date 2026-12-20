@@ -20,6 +20,11 @@ DESPRES = {
    
 }
 
+INTEGRA = {
+    "acme-certificats": "/ui/acmeclient/certificates", "acme-validacio": "/ui/acmeclient/validations", "ddns": "/ui/dyndns/settings", "servidors-remots": "/system_authservers.php",
+    "registre-remot": "/ui/syslog", "netflow": "/ui/diagnostics/netflow", "insight": "/ui/diagnostics/networkinsight", "stunnel": "/ui/stunnel/services",
+}
+
 
 def entra(p, base):
     p.goto(f"{base}/")
@@ -41,9 +46,20 @@ def main(quan):
             p.wait_for_timeout(3000)
             p.screenshot(path=SORTIDA / "portal-convidat.png")
             return
+        if quan == "grafana":
+            p.set_viewport_size({"width": 1500, "height": 1080})
+            p.goto("http://127.0.0.1:3000/login")
+            p.fill("input[name=user]", "admin")
+            p.fill("input[name=password]", "Sense-Valor-2026")
+            p.click("button[type=submit]")
+            p.wait_for_timeout(4000)
+            p.goto("http://127.0.0.1:3000/d/opnsense?kiosk&theme=light")
+            p.wait_for_timeout(12000)
+            p.screenshot(path=SORTIDA / "grafana.png")
+            return
         base = "https://192.168.10.1"
         entra(p, base)
-        for nom, cami in {"abans": ABANS, "despres": DESPRES}[quan].items():
+        for nom, cami in {"abans": ABANS, "despres": DESPRES, "integra": INTEGRA}[quan].items():
             try:
                 p.set_viewport_size({"width": 1750 if nom in ("regles-lan", "nat-desti", "registre") else 1280, "height": 800})
                 p.goto("about:blank")

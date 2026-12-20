@@ -1,0 +1,53 @@
+# log01: rep els registres i el NetFlow del tallafocs, els desa i els dibuixa.
+#   ./certificat.sh log01.empresa.lab      (només la primera vegada)
+#   cp .env.exemple .env && chmod 600 .env   i posa-hi una contrasenya
+#   docker compose up -d
+services:
+  alloy: # rep els registres per TLS i llegeix els fluxos
+    image: grafana/alloy:v1.23.0
+    command: run --server.http.listen-addr=127.0.0.1:12345 --storage.path=/var/lib/alloy /etc/alloy/config.alloy
+    ports: ["6514:6514/tcp"]
+    volumes:
+      - ./alloy:/etc/alloy:ro
+      - ./certs:/certs:ro
+      - fluxos:/fluxos:ro
+      - alloy:/var/lib/alloy
+    restart: unless-stopped
+
+  goflow2: # rep NetFlow v9 i el passa a JSON
+    image: netsampler/goflow2:v2.2.7
+    user: "0"
+    command: -listen=netflow://:2055 -format=json -transport=file -transport.file=/fluxos/fluxos.json
+    ports: ["2055:2055/udp"]
+    volumes: ["fluxos:/fluxos"]
+    restart: unless-stopped
+
+  loki: # desa registres i fluxos
+    image: grafana/loki:3.7.11
+    command: -config.file=/etc/loki/loki.yaml
+    volumes:
+      - ./loki.yaml:/etc/loki/loki.yaml:ro
+      - loki:/loki
+    restart: unless-stopped
+
+  prometheus: # pregunta cada 15 s com està el tallafocs
+    image: prom/prometheus:v3.17.0
+    volumes:
+      - ./prometheus:/etc/prometheus:ro
+      - prometheus:/prometheus
+    restart: unless-stopped
+
+  grafana: # ho dibuixa
+    image: grafana/grafana:13.4.0
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_CLAU:?posa GRAFANA_CLAU al fitxer .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    ports: ["127.0.0.1:3000:3000"] # només des de log01: entra-hi amb un túnel SSH o posa-hi un proxy amb HTTPS
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/panells:/panells:ro
+      - grafana:/var/lib/grafana
+    restart: unless-stopped
+
+volumes: {alloy: {}, fluxos: {}, loki: {}, prometheus: {}, grafana: {}}
