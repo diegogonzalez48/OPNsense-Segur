@@ -1,0 +1,5 @@
+---
+collections:
+  # La versió de la col·lecció va lligada a la d'OPNsense: 26.7.11 és per a la 26.7.11.
+  - name: oxlorg.opnsense
+    version: 26.7.11

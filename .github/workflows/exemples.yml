@@ -1,0 +1,67 @@
+name: Proves amb un OPNsense de debò
+
+on:
+  push:
+    branches: [main]
+    paths: ["exemples/**", "proves/**", ".github/workflows/exemples.yml"]
+  pull_request:
+    paths: ["exemples/**", "proves/**", ".github/workflows/exemples.yml"]
+  schedule:
+    # El dia 1 de cada mes: instal·la la 26.7, l'actualitza a l'última i ho prova tot. Si una versió nova trenca res, es veu aquí.
+    - cron: "41 5 1 * *"
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  EINES: qemu-system-x86 qemu-utils python3-pexpect ethtool nmap wireguard-tools openvpn dnsutils busybox netcat-openbsd sshpass
+
+jobs:
+  consola:
+    name: Instal·la per la consola i actualitza
+    runs-on: ubuntu-26.04 # té KVM
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -q && sudo apt-get install -y -q $EINES
+      - run: proves/baixa.sh
+      - run: sudo python3 -u proves/prova_consola.py
+      - run: sudo chmod a+r /tmp/lab/preparat.qcow2
+      # La màquina ja instal·lada es passa als altres jobs d'aquesta mateixa execució.
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/lab/preparat.qcow2
+          key: preparat-${{ github.run_id }}
+      - if: failure()
+        run: tail -c 5000 /tmp/lab/consola-*.txt
+
+  proves:
+    name: ${{ matrix.prova }}
+    needs: consola
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        prova: [prova, prova_heretat, prova_ha, prova_ansible]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: /tmp/lab/preparat.qcow2
+          key: preparat-${{ github.run_id }}
+          fail-on-cache-miss: true
+      - run: sudo apt-get update -q && sudo apt-get install -y -q $EINES
+      - run: sudo python3 -u "proves/$PROVA.py"
+        env:
+          PROVA: ${{ matrix.prova }}
+      - if: failure()
+        run: tail -c 5000 /tmp/lab/consola-*.txt

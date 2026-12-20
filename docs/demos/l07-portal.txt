@@ -1,0 +1,23 @@
+convidat$ ip -br -4 addr show eth0.20
+eth0.20@eth0     UP             192.168.20.157/24
+# Encara no ha entrat: qualsevol web l'envia al portal
+convidat$ curl -si http://203.0.113.10/ | head -5
+HTTP/1.1 302 Found
+Location: http://192.168.20.1:8000/index.html?redirurl=203.0.113.10/
+Content-Length: 0
+Date: Sun, 20 Dec 2026 01:01:17 GMT
+Server: OPNsense
+# Posa el val a la pàgina del portal, i ja navega
+convidat$ curl -s http://203.0.113.10/
+internet
+# Però la xarxa de l'empresa no hi és
+convidat$ nc -zw2 172.16.0.10 80 && echo passa || echo NO passa
+NO passa
+convidat$ nc -zw2 192.168.10.1 443 && echo passa || echo NO passa
+NO passa
+# I va limitat a 5 Mbit/s: 4 MB en uns 7 segons
+convidat$ time curl -so /dev/null http://203.0.113.10/gran
+
+real	0m6.635s
+user	0m0.012s
+sys	0m0.029s
