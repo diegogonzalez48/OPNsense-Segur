@@ -60,7 +60,7 @@ El convidat veu això, i fins que no hi posa el val no surt enlloc:
 ![El límit](assets/captures/shaper.png)
 
 La columna *Mask* és la clau. Amb *destination*, cada convidat té **els seus** 5 Mbit/s. Buida, se'ls reparteixen entre tots. Al laboratori: **4,8 Mbit/s** per al convidat i uns **770** per a
-pc01, al mateix moment.
+pc01, a la mateixa prova.
 
 ## Tot alhora, amb un guió
 

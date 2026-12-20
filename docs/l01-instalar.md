@@ -9,6 +9,11 @@ Des que entra per primera vegada fins que té les tres adreces, per la consola:
 
 <div class="demo" data-demo="l01-consola"></div>
 
+??? example "La demo en text"
+    ```text
+    --8<-- "docs/demos/l01-consola.txt"
+    ```
+
 ## Quina imatge
 
 | Imatge | Per a què |

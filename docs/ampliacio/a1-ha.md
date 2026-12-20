@@ -53,11 +53,11 @@ A partir d'aquí, **tot es configura a fw01**. El que canviïs a fw02 es perd a 
 | --- | --- |
 | Sessió interactiva en marxa | **Continua**. Una pausa de pocs segons |
 | Ping al `192.168.10.1` | 13 o 14 perduts de 121, un cada 0,2 s: **uns 2,7 segons** |
-| Una baixada de 6 MB en marxa | **Es talla**, i cal tornar-la a començar |
+| Una baixada de 6 MB en marxa | En cinc intents, **quatre es van tallar** a mitges |
 | Les regles noves | Arriben a fw02 |
 | Torna fw01 | Recupera el lloc tot sol |
 
-La baixada es talla perquè fw02 rep l'estat amb un petit retard, i amb molt trànsit ja no li quadren els números. La sessió tranquil·la sí que continua. Val la pena saber-ho **abans** de prometre a
+La baixada es pot tallar perquè fw02 rep l'estat amb un petit retard, i amb molt trànsit de vegades ja no li quadren els números. La sessió tranquil·la sí que continua. Val la pena saber-ho **abans** de prometre a
 ningú que «no es notarà».
 
 !!! danger "🔒 Seguretat: el que no es copia"

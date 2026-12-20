@@ -29,7 +29,7 @@ Per als [convidats](../l07-convidats.md), a `vmbr10` marca **VLAN aware**.
     nft add rule ip nat surt oifname eth0 masquerade
     ```
 
-    Perquè kali no pugui atacar el centre, deixa sortir d'aquí **només els ports 80, 443, 53 i 853**.
+    Perquè kali no pugui atacar el centre, en aquesta màquina **bloqueja totes les adreces privades** cap a fora i deixa sortir només els ports 80, 443, 53 i 853.
 
 ## La màquina
 
