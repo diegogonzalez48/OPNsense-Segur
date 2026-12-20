@@ -47,8 +47,8 @@ Verified OK
     ```
 
 !!! danger "🔒 Seguretat: la clau, d'un altre lloc"
-    Si algú ha canviat la imatge al mirall, també hi pot haver canviat la suma, la signatura i la clau. La clau s'ha de comparar amb una d'**un altre lloc**: l'anunci de la versió al fòrum
-    o al blog d'OPNsense, o com a mínim un segon mirall.
+    Si algú ha canviat la imatge al mirall, també hi pot haver canviat la suma, la signatura i la clau. La clau s'ha de comparar amb una d'**un altre lloc**: l'anunci de la versió
+    al fòrum d'OPNsense, o el fitxer <https://pkg.opnsense.org/releases/mirror/README>, que és del mateix projecte.
 
 ## Instal·lar-lo
 

@@ -6,7 +6,7 @@ import time
 
 from demos import Demo
 from instal import EX, api, laboratori, matriu, tallafocs, titol
-from lab import CLAU_ROOT, LAB, a, fallades, mira, sh
+from lab import CLAU_ROOT, LAB, a, arriba, fallades, mira, sh
 from lab_php import php
 
 L2 = EX / "lab2-heretat"
@@ -41,6 +41,8 @@ def ataca(demo):
     return t.count("PASSA"), t.count("ATURAT")
 
 
+if not arriba("pc01", "1.1.1.1", 443):
+    print(fw.ordre("netstat -rn4; pluginctl -r return_gateways_status; pfctl -sn; ping -c2 10.0.0.1; ping -c2 1.1.1.1; tail -20 /var/log/system/latest.log")[1])
 a("kali", "(nc -lk 4444 >/dev/null 2>&1 &)")
 d = Demo("lab4-porpra", "Els mateixos atacs, abans i després")
 d.nota("Amb la configuració heretada")

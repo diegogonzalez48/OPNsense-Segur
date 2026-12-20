@@ -2,6 +2,7 @@
 import os
 import pathlib
 import shutil
+import subprocess
 import time
 
 import pexpect
@@ -85,7 +86,20 @@ def tallafocs(nom="fw01", zones=("lan", "wan", "dmz")):
     fw = Maquina(nom, LAB / f"{nom}.qcow2", zones)
     fw.engega()
     fw.entra(CLAU_ROOT)
+    surt(fw)
     return fw
+
+
+def surt(fw):
+    """Si el tallafocs no arriba a internet, ensenya per què: les proves que en depenen fallaran."""
+    for intent in range(6):
+        if fw.ordre("nc -zw4 1.1.1.1 443")[0] == 0:
+            return
+        print(f"{fw.nom} encara no surt a internet ({intent + 1})")
+        time.sleep(5)
+    eco = subprocess.Popen("timeout 12 tcpdump -nli any -c 30 host 1.1.1.1 2>&1", shell=True, stdout=subprocess.PIPE, text=True)
+    time.sleep(1)
+    print(fw.ordre("netstat -rn4; ping -c2 10.0.0.1; nc -zvw4 1.1.1.1 443")[1], eco.communicate()[0], sh("ip -br addr; ip route; ip neigh; iptables -S FORWARD; iptables -t nat -S; conntrack -L 2>/dev/null | grep 1.1.1.1", ok=False), sep="\n")
 
 
 def api(fw, ip="192.168.10.1"):
