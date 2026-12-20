@@ -72,6 +72,8 @@ def valida(nom, usuari, clau=CLAU):
     t = fw.ordre("cat > /tmp/v.php <<'FI'\n<?php require_once('script/load_phalcon.php'); $s = (new OPNsense\\Auth\\AuthenticationFactory())->get($argv[1]); "
                  "echo $s->authenticate($argv[2], $argv[3]) ? 'ENTRA' : 'NO', ' ', json_encode($s->getLastAuthProperties(), JSON_PARTIAL_OUTPUT_ON_ERROR), ' ', json_encode($s->getLastAuthErrors());\nFI\n"
                  f"php /tmp/v.php '{nom}' '{usuari}' '{clau}'")[1]
+    if "Fatal error" in t:
+        raise RuntimeError(t)
     print(f"  {nom} / {usuari}: {t[:60]} … {t[-160:]}")
     return "ENTRA" in t
 
@@ -133,13 +135,13 @@ def directori():
              ldap_extended_query="&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))", **comuns)
     servidor(name="Domini sense xifrar", ldap_port="389", ldap_urltype="TCP - Standard", **comuns)
     servidor(name="Domini StartTLS", ldap_port="389", ldap_urltype="StartTLS", **comuns)
-    servidor(name="Domini per adreça", ldap_port="636", ldap_urltype="SSL - Encrypted", **{**comuns, "host": "192.168.10.10"})
+    servidor(name="Domini per IP", ldap_port="636", ldap_urltype="SSL - Encrypted", **{**comuns, "host": "192.168.10.10"})
     mira("anna entra amb LDAPS", valida("Domini", "anna"))
     mira("amb una clau dolenta, no", not valida("Domini", "anna", "dolenta"))
     mira("amb la clau buida, tampoc", not valida("Domini", "anna", ""))
     mira("StartTLS també va", valida("Domini StartTLS", "anna"))
     mira("sense xifrar, el domini no ho accepta", not valida("Domini sense xifrar", "anna"))
-    mira("per adreça, el certificat no quadra", not valida("Domini per adreça", "anna"))
+    mira("per adreça, el certificat no quadra", not valida("Domini per IP", "anna"))
     mira("pere també és del domini", valida("Domini", "pere"))
     us = {u["name"]: u for u in o.post("auth/user/search", {"current": 1, "rowCount": -1})["rows"]}
     print({k: v.get("group_memberships") for k, v in us.items()})
