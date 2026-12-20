@@ -219,6 +219,7 @@ def google():
 
 def certificat():
     """Certificat per ACME amb validació per DNS"""
+    global o
     sh("apt-get install -y -q bind9 bind9-dnsutils >/dev/null 2>&1; systemctl stop named apparmor; aa-teardown", ok=False)
     for k in ("acme", "ddns"):
         (LAB / f"{k}.tsig").write_text(sh(f"tsig-keygen -a hmac-sha256 {k}"))
@@ -265,7 +266,6 @@ zone "empresa.test" {{ type primary; file "{z}/zona";
     sh(f"echo '192.168.10.1 fw01.empresa.test' >> /etc/hosts; cat /etc/ssl/certs/ca-certificates.crt {LAB}/pebble-arrel.pem > {LAB}/autoritats.pem")
     os.environ.pop("OPN_CERT", None)
     os.environ.update(OPN_URL="https://fw01.empresa.test", SSL_CERT_FILE=str(LAB / "autoritats.pem"))
-    global o
     o = Opn()
     mira("l'API, pel nom i amb el certificat públic", "system" in str(o.get("core/system/status")).lower())
     try:
