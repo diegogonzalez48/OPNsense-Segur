@@ -1,0 +1,26 @@
+root@fw01$ ifconfig | grep carp:
+carp: MASTER vhid 1 advbase 1 advskew 0
+carp: MASTER vhid 2 advbase 1 advskew 0
+carp: MASTER vhid 3 advbase 1 advskew 0
+root@fw02$ ifconfig | grep carp:
+carp: BACKUP vhid 1 advbase 1 advskew 100
+carp: BACKUP vhid 2 advbase 1 advskew 100
+carp: BACKUP vhid 3 advbase 1 advskew 100
+# pc01 té una sessió oberta amb un servidor d'internet. Al cap de 6 segons, fw01 s'apaga de cop
+pc01$ python3 eco.py
+missatge  4: resposta en      1 ms
+missatge  8: resposta en      0 ms
+missatge 12: resposta en      1 ms
+missatge 13: resposta en   3350 ms
+missatge 16: resposta en      1 ms
+missatge 20: resposta en      1 ms
+missatge 24: resposta en      1 ms
+missatge 28: resposta en      1 ms
+missatge 32: resposta en      1 ms
+missatge 36: resposta en      1 ms
+missatge 40: resposta en      0 ms
+la sessió no s'ha tallat
+root@fw02$ ifconfig | grep carp:
+carp: MASTER vhid 1 advbase 1 advskew 100
+carp: MASTER vhid 2 advbase 1 advskew 100
+carp: MASTER vhid 3 advbase 1 advskew 100
