@@ -25,6 +25,8 @@ python3 opn.py GET core/system/status
 python3 mira.py blocats
 ```
 
+Si el web ja té un certificat de [Let's Encrypt](../l12-certificat.md), no facis servir `OPN_CERT`: cada renovació el canviaria. Posa el **nom** a `OPN_URL`, i el client el comprova com un navegador.
+
 ??? example "`opn.py`, el client"
     ```python
     --8<-- "exemples/opn.py"

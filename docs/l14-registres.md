@@ -28,7 +28,7 @@ Té un límit: les dades són al mateix tallafocs.
 
 ```text
 fw01 ──syslog per TLS :6514──▶ Alloy ──┐
-     ──NetFlow v9 :2055──▶ goflow2 ────┴▶ Loki ──▶ Grafana
+     ──NetFlow :2055─────▶ goflow2 ────┴▶ Loki ──▶ Grafana
      ◀──cada 15 s :9100── Prometheus ────────────▶
 ```
 
@@ -61,7 +61,7 @@ El guió fa **dos** certificats: un perquè el tallafocs sàpiga que parla amb l
 | --- | --- | --- |
 | 1 | *System ‣ Trust* | Importa `ca.crt`, i `fw01.crt` amb la seva clau |
 | 2 | *System ‣ Settings ‣ Logging ‣ Remote* | *TLS(4)*, `log01.empresa.lab`, 6514, el certificat, *RFC5424* |
-| 3 | *Reporting ‣ NetFlow* | LAN, DMZ i WAN; *WAN interfaces*: WAN; versió 9; destinació `192.168.10.50:2055`; *Capture local* |
+| 3 | *Reporting ‣ NetFlow* | LAN, DMZ i WAN; *WAN interfaces*: WAN; versió **5**; destinació `192.168.10.50:2055`; *Capture local* |
 | 4 | Connector `os-node_exporter` | *Services ‣ Node Exporter*, escoltant només a l'adreça de la LAN |
 | 5 | *Firewall ‣ Rules ‣ LAN* | Només log01 pot entrar al port 9100 |
 
@@ -121,7 +121,7 @@ Cap d'aquests s'ha provat aquí. I recorda la [L11](l11-bastionatge.md): cada co
 | No arriba res per TLS | El nom no quadra amb el certificat, o falta l'autoritat | Posa-hi el nom, no l'adreça. `docker compose logs alloy` |
 | `A certificate is required for tls types` | OPNsense en vol un per identificar-se | `fw01.crt`, del pas 1 |
 | Arriben registres, però no els bloquejos | Les regles no tenen *Log* marcat | [L4](l04-regles.md) |
-| No arriba cap flux, i goflow2 diu `template error` | La versió 9 envia abans una plantilla, i el tallafocs triga a repetir-la | Espera uns deu minuts |
+| Els fluxos arriben amb **0 bytes** | Versió 9: el tallafocs envia dos comptadors i goflow2 es queda el que val zero | Versió 5. Només perds l'IPv6 |
 | Insight surt buit | Acabes d'engegar-lo | Espera uns minuts |
 | Loki diu `too many streams` | Has posat les adreces com a etiqueta | Han d'anar a *structured metadata*, com a l'exemple |
 

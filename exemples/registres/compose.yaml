@@ -14,7 +14,7 @@ services:
       - alloy:/var/lib/alloy
     restart: unless-stopped
 
-  goflow2: # rep NetFlow v9 i el passa a JSON
+  goflow2: # rep NetFlow i el passa a JSON
     image: netsampler/goflow2:v2.2.7
     user: "0"
     command: -listen=netflow://:2055 -format=json -transport=file -transport.file=/fluxos/fluxos.json

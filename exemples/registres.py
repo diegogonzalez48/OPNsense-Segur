@@ -27,7 +27,8 @@ def main(nom, adreca):
         o.afegeix("syslog/settings/add_destination", "destination", enabled="1", transport="tls4", hostname=nom, port="6514", rfc5424="1",
                   certificate=cert["refid"], description="log01")
     o.post("syslog/service/reconfigure")
-    o.post("diagnostics/netflow/setconfig", {"netflow": {"capture": {"interfaces": "lan,opt1,wan", "egress_only": "wan", "version": "v9", "targets": f"{adreca}:2055"},
+    # La versió 5, i no la 9: FreeBSD hi posa dos comptadors, goflow2 es queda amb el que val zero i sembla que ningú no gasti res.
+    o.post("diagnostics/netflow/setconfig", {"netflow": {"capture": {"interfaces": "lan,opt1,wan", "egress_only": "wan", "version": "v5", "targets": f"{adreca}:2055"},
                                                          "collect": {"enable": "1"}, "activeTimeout": "60", "inactiveTimeout": "15"}})
     o.post("diagnostics/netflow/reconfigure")
     o.post("nodeexporter/general/set", {"general": {"enabled": "1", "listenaddress": "192.168.10.1", "listenport": "9100"}})

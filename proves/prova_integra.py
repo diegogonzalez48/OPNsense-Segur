@@ -20,6 +20,7 @@ from demos import ACTIU, Demo
 from instal import EX, api, laboratori, tallafocs, titol
 from lab import LAB, a, arriba, fallades, mira, sh
 from lab_php import php
+from opn import Opn
 
 AQUI = pathlib.Path(__file__).resolve().parent
 CLAU = "Sense-Valor-2026"
@@ -260,7 +261,19 @@ zone "empresa.test" {{ type primary; file "{z}/zona";
     mira("el navegador se'n refia, sense avisos", t == "200 0", t)
     un = sh(serie)
     print(un)
-    (LAB / "fw01.pem").write_text(sh("openssl s_client -connect 192.168.10.1:443 </dev/null 2>/dev/null | openssl x509"))
+    # A partir d'ara els guions hi parlen pel nom i comproven el certificat com un navegador: així, quan es renova, res no es trenca.
+    sh(f"echo '192.168.10.1 fw01.empresa.test' >> /etc/hosts; cat /etc/ssl/certs/ca-certificates.crt {LAB}/pebble-arrel.pem > {LAB}/autoritats.pem")
+    os.environ.pop("OPN_CERT", None)
+    os.environ.update(OPN_URL="https://fw01.empresa.test", SSL_CERT_FILE=str(LAB / "autoritats.pem"))
+    global o
+    o = Opn()
+    mira("l'API, pel nom i amb el certificat públic", "system" in str(o.get("core/system/status")).lower())
+    try:
+        Opn("https://192.168.10.1").get("core/system/status")
+        be = False
+    except OSError as e:
+        be = "CERTIFICATE_VERIFY_FAILED" in str(e)
+    mira("per l'adreça, el client es nega a parlar-hi", be)
     d1 = Demo("l12-certificat", "El certificat del tallafocs, de debò i sense obrir cap port")
     d1.a("pc01", "curl -sI https://fw01.empresa.test | head -1", f"curl -sI --cacert {LAB}/pebble-arrel.pem --resolve fw01.empresa.test:443:192.168.10.1 https://fw01.empresa.test | head -1")
     d1.a("pc01", "openssl s_client -connect fw01.empresa.test:443 </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates", serie.replace("-serial -issuer -dates -ext subjectAltName", "-issuer -dates"))
@@ -364,7 +377,7 @@ def registres():
         time.sleep(16)
         return next((r for r in [loki(consulta)] if any(x[0].get("dst_addr") == "192.168.10.20" and x[1] > 1e6 for x in r)), None)
 
-    r = espera("fluxos", fluxos, 800)      # NetFlow v9 no s'entén fins que el tallafocs envia la plantilla, i triga uns minuts
+    r = espera("fluxos", fluxos, 300)
     print(r, loki(consulta), sh(f"cd {d} && docker compose exec -T goflow2 sh -c 'wc -l /fluxos/fluxos.json; tail -n 3 /fluxos/fluxos.json'; timeout 20 tcpdump -ni br-lan -c 3 udp port 2055 2>&1 | tail -4", ok=False)[:2500])
     mira("el NetFlow arriba i diu qui gasta", r, detall())
     r = espera("mètriques", lambda: demana("/api/datasources/proxy/uid/prometheus/api/v1/query", query='up{job="opnsense"}')["data"]["result"][0]["value"][1] == "1", 90)
