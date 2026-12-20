@@ -73,6 +73,7 @@ for n in range(1,41):
 print("la sessió no s'ha tallat")"""
 subprocess.Popen([sys.executable, "-c", "import socketserver as s\nclass H(s.BaseRequestHandler):\n def handle(self):\n  while (b:=self.request.recv(99)): self.request.sendall(b)\ns.ThreadingTCPServer(('203.0.113.10',443),H).serve_forever()"])
 pathlib.Path("/tmp/eco.py").write_text(ECO)
+time.sleep(2)
 ping = subprocess.Popen(["ip", "netns", "exec", "pc01", "ping", "-i", "0.2", "-w", "25", "192.168.10.1"], stdout=subprocess.PIPE, text=True)
 baixada = subprocess.Popen(["ip", "netns", "exec", "pc01", "curl", "-s", "-m", "60", "--limit-rate", "200k", "-o", "/tmp/rebut", "-w", "%{http_code} %{size_download}", "http://203.0.113.10/gran"],
                            stdout=subprocess.PIPE, text=True)

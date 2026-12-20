@@ -3,6 +3,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import time
 
 import pexpect
@@ -56,7 +57,10 @@ def prepara():
 
     titol("Actualitzar fins a l'última 26.7")
     t = time.time()
+    surt(fw)
     print(fw.ordre("opnsense-version; opnsense-update -bkp 2>&1 | tail -n 5", 900)[1])
+    if "26.7 " in fw.ordre("opnsense-version")[1] + " ":
+        sys.exit("No s'ha pogut actualitzar")
     fw.q.sendline("6")
     fw.respon([(r"\[y/N\]: ", "y")])
     fw.q.expect("login:", timeout=600)

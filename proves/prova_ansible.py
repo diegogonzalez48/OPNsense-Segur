@@ -21,6 +21,8 @@ for volta in (1, 2):
     canvis = re.search(r"changed=(\d+).*failed=(\d+)", t)
     mira(f"execució {volta}", bool(canvis) and canvis[2] == "0" and (canvis[1] != "0") == (volta == 1), t[-300:])
 matriu("El resultat", [("web01", "1.1.1.1", 443, True), ("web01", "1.1.1.1", 80, False), ("web01", "192.168.10.20", 445, False), ("web01", "172.16.0.1", 443, False)])
+if fallades:
+    print(sh(f"python3 {EX}/mira.py blocats 8"), fw.ordre("pfctl -t SERVIDORS_WEB -T show; pfctl -sr | grep vtnet2; pfctl -sn; nc -zvw4 1.1.1.1 443; netstat -rn4")[1])
 fw.q.close(force=True)
 print(f"\n{len(fallades)} fallades")
 sys.exit(len(fallades) > 0)
