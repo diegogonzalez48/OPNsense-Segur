@@ -1,0 +1,20 @@
+pc01$ dig +short intranet.empresa.lab
+172.16.0.10
+pc01$ dig +short opnsense.org
+89.149.225.137
+# Un domini de la llista de bloqueig
+pc01$ dig +short example.net
+104.20.21.8
+172.66.175.59
+# Una signatura DNSSEC falsa
+pc01$ dig dnssec-failed.org | grep status
+;; ->>HEADER<<- opcode: QUERY, status: SERVFAIL, id: 56701
+# Un altre servidor DNS: el tallafocs no ho deixa passar
+pc01$ dig +short +time=2 +tries=1 @9.9.9.9 opnsense.org
+;; communications error to 9.9.9.9#53: timed out
+;; no servers could be reached
+# Què es veu des de fora: només TCP al port 853, xifrat
+root@fw01$ tcpdump -c 3 -ni vtnet1 port 853
+00:10:28.433065 IP 10.0.0.2.65091 > 9.9.9.9.853: Flags [S], seq 3646422884, win 65228, options [mss 1460,nop,wscale 7,sackOK,TS val 2006641472 ecr 0], length 0
+00:10:28.441408 IP 9.9.9.9.853 > 10.0.0.2.65091: Flags [S.], seq 2089447033, ack 3646422885, win 43440, options [mss 1460,sackOK,TS val 503749339 ecr 2006641472,nop,wscale 11], length 0
+00:10:28.441445 IP 10.0.0.2.65091 > 9.9.9.9.853: Flags [.], ack 1, win 514, options [nop,nop,TS val 2006641472 ecr 503749339], length 0

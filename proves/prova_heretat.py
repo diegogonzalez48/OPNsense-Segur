@@ -6,7 +6,7 @@ import time
 
 from demos import Demo
 from instal import EX, api, laboratori, matriu, tallafocs, titol
-from lab import CLAU_ROOT, LAB, fallades, mira, sh
+from lab import CLAU_ROOT, LAB, a, fallades, mira, sh
 from lab_php import php
 
 L2 = EX / "lab2-heretat"
@@ -34,7 +34,18 @@ mira("engega i root entra amb la contrasenya de fàbrica", True)
 time.sleep(5)
 matriu("Els errors, des de fora", [("kali", "10.0.0.2", 22, True), ("kali", "10.0.0.2", 80, True), ("kali", "10.0.0.2", 3389, True), ("web01", "192.168.10.20", 445, True),
                                    ("web01", "172.16.0.1", 22, True), ("pc01", "172.16.0.10", 22, True), ("pc01", "192.168.10.1", 80, True)])
-print(fw.ordre("cp /conf/config.xml /tmp/c.xml; grep -c '<rule ' /tmp/c.xml; pfctl -sr | grep -E 'label \"[0-9a-f]{8}-'")[1])
+
+
+def ataca(demo):
+    t = "".join(demo.a(equip, f"./ataca.sh {equip}", f"{EX}/lab4-porpra/ataca.sh {equip}") for equip in ("kali", "web01", "pc01"))
+    return t.count("PASSA"), t.count("ATURAT")
+
+
+a("kali", "(nc -lk 4444 >/dev/null 2>&1 &)")
+d = Demo("lab4-porpra", "Els mateixos atacs, abans i després")
+d.nota("Amb la configuració heretada")
+r = ataca(d)
+mira("amb la configuració dolenta passen els vuit atacs", r == (8, 0), str(d.e[-30:]))
 php(fw, "$config['system']['webgui']['protocol'] = 'https';", "configctl webgui restart")
 time.sleep(15)
 o = api(fw)
@@ -55,6 +66,16 @@ print(t)
 mira("l'auditor ja no troba res", codi == 0)
 matriu("I es nota", [("kali", "10.0.0.2", 22, False), ("kali", "10.0.0.2", 443, False), ("kali", "10.0.0.2", 3389, False), ("kali", "10.0.0.2", 80, True), ("web01", "192.168.10.20", 445, False),
                      ("web01", "172.16.0.1", 443, False), ("web01", "1.1.1.1", 443, True), ("pc01", "172.16.0.10", 22, False), ("pc01", "172.16.0.10", 80, True), ("pc01", "1.1.1.1", 443, True)])
+titol("Lab 4 · Porpra")
+print(sh(f"python3 {EX}/ids.py atura", limit=400))
+time.sleep(30)
+d.nota("Amb les regles del lab 1, la solució del lab 2 i Suricata aturant")
+r = ataca(d)
+mira("ara no en passa cap", r == (0, 8), "".join(x[2] for x in d.e[-60:]))
+d.nota("I queda escrit")
+d.a(None, "python3 mira.py alertes 5", f"python3 {EX}/mira.py alertes 5")
+d.a(None, "python3 mira.py blocats 6", f"python3 {EX}/mira.py blocats 6")
+d.desa()
 fw.q.close(force=True)
 print(f"\n{len(fallades)} fallades")
 sys.exit(len(fallades) > 0)

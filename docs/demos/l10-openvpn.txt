@@ -1,0 +1,10 @@
+# Té el certificat i escriu només la contrasenya
+remot$ openvpn --config anna.ovpn
+00:12:35 AUTH: Received control message: AUTH_FAILED
+# Certificat, codi del mòbil i contrasenya
+remot$ openvpn --config anna.ovpn
+00:12:50 Initialization Sequence Completed
+remot$ curl -sk http://172.16.0.10/
+intranet
+remot$ nc -zvw2 172.16.0.10 22
+NO passa

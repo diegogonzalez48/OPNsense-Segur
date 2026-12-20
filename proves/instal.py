@@ -7,7 +7,7 @@ import time
 import pexpect
 
 from demos import Cinta, Demo
-from lab import CLAU_ROOT, LAB, Maquina, a, arriba, mira, serveix, xarxa
+from lab import CLAU_ROOT, LAB, Maquina, a, arriba, mira, serveix, sh, xarxa
 
 EX = pathlib.Path(__file__).resolve().parent.parent / "exemples"
 PREPARAT = LAB / "preparat.qcow2"
@@ -71,6 +71,8 @@ def laboratori():
     """Munta la xarxa, deixa llesta la còpia preparada i posa serveis als equips."""
     xarxa()
     serveix()
+    if not arriba("kali", "1.1.1.1", 443):      # sense internet no hi ha ni actualitzacions ni llistes
+        print("El laboratori no surt a internet:", sh("ip -br addr; ip route; sysctl net.ipv4.ip_forward; iptables -S FORWARD; iptables -t nat -S POSTROUTING; nft list ruleset | head -80", ok=False))
     if not PREPARAT.exists():
         prepara()
     a("web01", "mkdir -p /tmp/www; echo intranet > /tmp/www/index.html; cd /tmp/www; for p in 80 443 22; do (python3 -m http.server $p >/dev/null 2>&1 &) ; done")
