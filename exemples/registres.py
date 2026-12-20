@@ -3,7 +3,8 @@
 
   python3 registres.py log01.empresa.lab 192.168.10.50
 
-Abans: importa la CA de log01 a System ‣ Trust ‣ Authorities i instal·la el connector os-node_exporter.
+Abans: a System ‣ Trust, importa ca.crt (Authorities) i fw01.crt amb la seva clau (Certificates) amb el nom «fw01 registres»,
+i instal·la el connector os-node_exporter.
 """
 import sys
 
@@ -20,7 +21,11 @@ def main(nom, adreca):
         o.post("unbound/service/reconfigure")
     # Amb TLS cal el nom, no l'adreça: és el que hi ha al certificat.
     if not busca(o, "syslog/settings/search_destinations", "description", "log01"):
-        o.afegeix("syslog/settings/add_destination", "destination", enabled="1", transport="tls4", hostname=nom, port="6514", rfc5424="1", description="log01")
+        cert = busca(o, "trust/cert/search", "descr", "fw01 registres")
+        if not cert:
+            sys.exit("Falta el certificat «fw01 registres» a System ‣ Trust ‣ Certificates")
+        o.afegeix("syslog/settings/add_destination", "destination", enabled="1", transport="tls4", hostname=nom, port="6514", rfc5424="1",
+                  certificate=cert["refid"], description="log01")
     o.post("syslog/service/reconfigure")
     o.post("diagnostics/netflow/setconfig", {"netflow": {"capture": {"interfaces": "lan,opt1,wan", "egress_only": "wan", "version": "v9", "targets": f"{adreca}:2055"},
                                                          "collect": {"enable": "1"}, "activeTimeout": "60", "inactiveTimeout": "15"}})

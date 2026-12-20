@@ -21,7 +21,7 @@ DESPRES = {
 }
 
 INTEGRA = {
-    "acme-certificats": "/ui/acmeclient/certificates", "acme-validacio": "/ui/acmeclient/validations", "ddns": "/ui/dyndns/settings", "servidors-remots": "/system_authservers.php",
+    "acme-certificats": "/ui/acmeclient/certificates", "acme-validacio": "/ui/acmeclient/validations", "ddns": "/ui/dyndns/", "servidors-remots": "/system_authservers.php",
     "registre-remot": "/ui/syslog", "netflow": "/ui/diagnostics/netflow", "insight": "/ui/diagnostics/networkinsight", "stunnel": "/ui/stunnel/services",
 }
 

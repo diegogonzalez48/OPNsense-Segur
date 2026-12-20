@@ -7,8 +7,11 @@ loki.source.syslog "opnsense" {
     use_incoming_timestamp = true
     labels                 = {origen = "opnsense"}
     tls_config {
-      cert_file = "/certs/log01.crt"
-      key_file  = "/certs/log01.key"
+      cert_file        = "/certs/log01.crt"
+      key_file         = "/certs/log01.key"
+      // Només accepta qui tingui un certificat d'aquesta autoritat.
+      client_ca_file   = "/certs/ca.crt"
+      client_auth_type = "RequireAndVerifyClientCert"
     }
   }
   relabel_rules = discovery.relabel.syslog.rules

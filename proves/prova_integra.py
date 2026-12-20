@@ -130,7 +130,7 @@ def directori():
     o.afegeix("auth/group/add", "group", name="wifi", description="Poden fer servir la Wi-Fi")
     gid = next(g["gid"] for g in o.post("auth/group/search", {"current": 1, "rowCount": -1})["rows"] if g["name"] == "wifi")
     servidor(name="Domini", ldap_port="636", ldap_urltype="SSL - Encrypted", ldap_read_properties="1", ldap_sync_memberof="1", ldap_sync_create_local_users="1", ldap_sync_memberof_groups=gid,
-             ldap_extended_query="(&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2)))", **comuns)
+             ldap_extended_query="&(objectClass=user)(!(userAccountControl:1.2.840.113556.1.4.803:=2))", **comuns)
     servidor(name="Domini sense xifrar", ldap_port="389", ldap_urltype="TCP - Standard", **comuns)
     servidor(name="Domini StartTLS", ldap_port="389", ldap_urltype="StartTLS", **comuns)
     servidor(name="Domini per adreça", ldap_port="636", ldap_urltype="SSL - Encrypted", **{**comuns, "host": "192.168.10.10"})
@@ -169,7 +169,8 @@ def freeipa():
     mira("FreeIPA s'instal·la", espera("ipa01", lambda: "FreeIPA server configured" in registre("ipa01").stdout + registre("ipa01").stderr, 900), (registre("ipa01").stdout + registre("ipa01").stderr)[-2500:])
     e = f"docker exec ipa01 bash -c \"echo {CLAU} | kinit admin >/dev/null && "
     print(sh("docker exec ipa01 cat /etc/almalinux-release /etc/ipa/ca.crt | head -3; docker exec ipa01 rpm -q ipa-server 389-ds-base"))
-    sh(e + "ipa config-mod --defaultshell=/bin/bash >/dev/null; ipa group-add wifi; " + f"printf '{CLAU}\\n{CLAU}\\n' | ipa user-add joan --first=Joan --last=Puig --password --password-expiration=20300101000000Z; ipa group-add-member wifi --users=joan\"")
+    sh(e + f"ipa group-add wifi; echo Primera-Clau-2026 | ipa user-add joan --first=Joan --last=Puig --password; ipa group-add-member wifi --users=joan\"")
+    sh(f"docker exec ipa01 bash -c \"printf 'Primera-Clau-2026\\n{CLAU}\\n{CLAU}\\n' | kinit joan; ipa user-show joan | grep -i group\"")     # la primera vegada, l'usuari canvia la clau
     sh(f"docker exec ipa01 bash -c \"printf 'dn: uid=opnsense,cn=sysaccounts,cn=etc,dc=ipa,dc=empresa,dc=lab\\nobjectClass: account\\nobjectClass: simplesecurityobject\\nuid: opnsense\\nuserPassword: {CLAU}\\n"
        f"passwordExpirationTime: 20380119031407Z\\nnsIdleTimeout: 0\\n' | ldapadd -H ldap://localhost -x -D 'cn=Directory Manager' -w {CLAU}\"")
     (C / "ipa.crt").write_text(sh("docker exec ipa01 cat /etc/ipa/ca.crt"))
@@ -233,7 +234,7 @@ zone "empresa.test" {{ type primary; file "{z}/zona";
     subprocess.Popen(["named", "-g", "-u", "root", "-c", str(z / "named.conf")], stdout=(z / "log").open("w"), stderr=subprocess.STDOUT)
     (C / "pebble.json").write_text(json.dumps({"pebble": {"listenAddress": "0.0.0.0:14000", "managementListenAddress": "0.0.0.0:15000", "certificate": "/certs/acme.crt", "privateKey": "/certs/acme.key",
                                                           "httpPort": 80, "tlsPort": 443, "profiles": {"default": {"description": "com Let's Encrypt", "validityPeriod": 5529600}}}}))
-    sh(f"docker run -d --name pebble --network host -v {C}:/certs:ro -e PEBBLE_VA_NOSLEEP=1 ghcr.io/letsencrypt/pebble:2.10.3 -config /certs/pebble.json -dnsserver 10.0.0.1:53")
+    sh(f"docker run -d --name pebble --network host -v {C}:/certs:ro -e PEBBLE_VA_NOSLEEP=1 -e PEBBLE_WFE_NONCEREJECT=0 ghcr.io/letsencrypt/pebble:2.10.3 -config /certs/pebble.json -dnsserver 10.0.0.1:53")
     time.sleep(5)
     f = LAB / "acme.camps"
     f.touch(mode=0o600)
@@ -241,7 +242,7 @@ zone "empresa.test" {{ type primary; file "{z}/zona";
     f.chmod(0o600)
     os.environ["ACME_DNS"] = str(f)
     import certificat_acme
-    detall = lambda: fw.ordre("tail -40 /var/log/acme.sh.log; tail -15 /var/log/acmeclient/latest.log")[1] + registre("pebble").stdout[-1500:] + (z / "log").read_text()[-1500:]  # noqa: E731
+    detall = lambda: fw.ordre("ls /var/log | grep -i acme; tail -60 /var/log/acme*.log; tail -40 /var/log/acme*/latest.log")[1] + registre("pebble").stdout[-1500:] + (z / "log").read_text()[-1500:]  # noqa: E731
     try:
         cert = certificat_acme.main(["fw01.empresa.test"], "custom", custom_ca="https://acme.empresa.lab:14000/dir")
     except SystemExit:
@@ -284,7 +285,7 @@ class H(http.server.BaseHTTPRequestHandler):
             subprocess.run(["nsupdate", "-k", "{LAB}/ddns.tsig"], input=f"server 10.0.0.1\\nzone empresa.test\\nupdate delete {{q['hostname']}}. A\\nupdate add {{q['hostname']}}. 60 A {{q['myip']}}\\nsend\\n", text=True)
         print(self.path, be, flush=True)
         self.send_response(200 if be else 401); self.end_headers(); self.wfile.write(b"good" if be else b"badauth")
-s = http.server.HTTPServer(("10.0.0.1", 8443), H)
+s = http.server.HTTPServer(("10.0.0.1", 443), H)
 c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("{C}/ddns.crt", "{C}/ddns.key"); s.socket = c.wrap_socket(s.socket, server_side=True); s.serve_forever()
 '''
     subprocess.Popen([sys.executable, "-u", "-c", codi], stdout=(LAB / "ddns.log").open("w"), stderr=subprocess.STDOUT)
@@ -292,7 +293,7 @@ c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("{C}/ddns.crt", "
     f = LAB / "ddns.clau"
     f.touch(mode=0o600)
     f.write_text(CLAU)
-    print(sh(f"DDNS_CLAU={f} python3 {EX}/ddns.py custom ddns.empresa.lab:8443 fw01 fw01.empresa.test"))
+    print(sh(f"DDNS_CLAU={f} python3 {EX}/ddns.py custom ddns.empresa.lab fw01 fw01.empresa.test"))
     quina = lambda: sh("dig +short @10.0.0.1 fw01.empresa.test")  # noqa: E731
     detall = lambda: (LAB / "ddns.log").read_text()[-800:] + fw.ordre("tail -20 /var/log/ddclient/latest.log; ps ax | grep ddclient; cat /usr/local/etc/ddclient.json | sed 's/Sense-Valor[^\"]*/…/g'")[1]  # noqa: E731
     mira("el nom apunta a l'adreça de la WAN", espera("ddns", lambda: quina() == "100.64.0.2", 150), quina() + detall())
@@ -333,6 +334,7 @@ def registres():
     shutil.copytree(EX / "registres", d)
     sh(f"cd {d} && ./certificat.sh log01.empresa.lab && echo GRAFANA_CLAU={CLAU} > .env && chmod 600 .env && docker compose up -d --quiet-pull 2>&1 | tail -3", limit=600)
     importa("ca", "CA registres", d / "certs" / "ca.crt")
+    importa("cert", "fw01 registres", d / "certs" / "fw01.crt", d / "certs" / "fw01.key")
     sh(f"python3 {EX}/registres.py log01.empresa.lab 192.168.10.50")
     for _ in range(3):
         a("kali", "nmap -Pn -n -T4 -p 21-25,443,445,3306,3389,5432,8006 10.0.0.2", limit=60)
@@ -362,7 +364,8 @@ def registres():
     mira("Prometheus llegeix el tallafocs", r, detall())
     mira("pc01 no pot llegir les mètriques", not arriba("pc01", "192.168.10.1", 9100))
     mira("OPNsense també guarda fluxos (Insight)", "ok" in str(o.get("diagnostics/netflow/status")) or o.get("diagnostics/netflow/status"), str(o.get("diagnostics/netflow/status")))
-    # Ningú no pot fer-se passar per log01
+    r = subprocess.run("echo hola | openssl s_client -connect 192.168.10.50:6514 -ign_eof 2>&1 | grep -i alert", shell=True, capture_output=True, text=True, timeout=20)
+    mira("qui no té certificat no pot escriure registres falsos", "certificate required" in r.stdout.lower(), r.stdout)
     sh(f"cd {d} && docker compose stop alloy")
     fw.ordre("logger -p auth.notice prova-mentre-log01-cau")
     sh(f"cd {d} && docker compose start alloy")
