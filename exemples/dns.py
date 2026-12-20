@@ -7,7 +7,7 @@ o = Opn()
 if not busca(o, "unbound/settings/search_host_override", "hostname", "intranet"):
     o.afegeix("unbound/settings/add_host_override", "host", enabled="1", hostname="intranet", domain="empresa.lab", rr="A", server="172.16.0.10")
 if not busca(o, "unbound/settings/search_dnsbl", "description", "publicitat i programari maliciós"):
-    o.afegeix("unbound/settings/add_dnsbl", "blocklist", enabled="1", type="hgz012", blocklists="dolent.example",
+    o.afegeix("unbound/settings/add_dnsbl", "blocklist", enabled="1", type="hgz012", blocklists="example.net",
               allowlists="", description="publicitat i programari maliciós")
 for ip, nom in (("9.9.9.9", "dns.quad9.net"), ("149.112.112.112", "dns.quad9.net")):
     if not busca(o, "unbound/settings/search_dot", "server", ip):
