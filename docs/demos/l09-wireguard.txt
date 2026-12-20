@@ -1,0 +1,20 @@
+# Des d'internet, sense clau: el port no contesta
+kali$ nmap -sU -Pn -n -p 51820 10.0.0.2 | grep udp
+51820/udp open|filtered unknown
+# Amb la clau
+remot$ wg show wg0 | grep -vi key
+interface: wg0
+  listening port: 60933
+
+peer: ZBDoMs41ZhZHP55W8T2sNdvEivxoMdJ44bNNvZHcgDM=
+  endpoint: 10.0.0.2:51820
+  allowed ips: 10.99.0.1/32, 172.16.0.0/24
+  latest handshake: 16 seconds ago
+  transfer: 700 B received, 1.43 KiB sent
+  persistent keepalive: every 5 seconds
+remot$ nc -zw2 172.16.0.10 22 && echo passa || echo NO passa
+Connection to 172.16.0.10 22 port [tcp/ssh] succeeded!
+passa
+# Només el que diuen les regles de la interfície WireGuard
+remot$ nc -zw2 172.16.0.10 443 && echo passa || echo NO passa
+NO passa

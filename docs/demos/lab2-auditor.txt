@@ -1,0 +1,23 @@
+admin$ python3 audita.py heretat.xml
+ALTA    A1  root té la contrasenya de fàbrica
+            → Consola, opció 3, o Lobby ‣ Password
+ALTA    A2  el web d'administració va sense xifrar (HTTP)
+            → System ‣ Settings ‣ Administration ‣ Protocol: HTTPS
+ALTA    A3  SSH deixa entrar amb contrasenya o com a root
+            → System ‣ Settings ‣ Administration ‣ Secure Shell: només amb clau, i sense root
+ALTA    T2  «TEMPORAL - proveïdor, treure dilluns» obre l'administració del tallafocs a tot internet
+            → Firewall ‣ Rules ‣ WAN: esborra-la i fes servir la VPN
+ALTA    T3  «la DMZ necessita actualitzar-se» deixa sortir DMZ cap a qualsevol lloc, també les altres xarxes
+            → Firewall ‣ Rules: només els ports que calen, i abans una regla que bloqui les xarxes privades
+ALTA    T4  «escriptori del cap, per si un dia treballa des de casa» publica un servei d'administració a tot internet
+            → Firewall ‣ NAT ‣ Destination NAT: esborra-la i fes servir la VPN
+MITJANA A4  tecnic.extern és administrador i no té segon factor
+            → System ‣ Access ‣ Users: treu-lo, desactiva'l o posa-li OTP
+MITJANA T1  «la LAN no pot entrar per SSH a la DMZ» (LAN) no actua mai: abans hi ha «Default allow LAN to any rule»
+            → Firewall ‣ Rules: mou-la més amunt o esborra-la
+MITJANA T3  «Default allow LAN to any rule» deixa sortir LAN cap a qualsevol lloc, també les altres xarxes
+            → Firewall ‣ Rules: només els ports que calen, i abans una regla que bloqui les xarxes privades
+MITJANA T5  no es registra el que es bloca
+            → Firewall ‣ Settings ‣ Advanced ‣ Logging: Default block
+
+10 avisos. Que no n'hi hagi cap no vol dir que sigui segur: l'auditor només mira el que sap mirar.
