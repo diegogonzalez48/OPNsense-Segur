@@ -34,22 +34,3 @@ updates:
     groups:
       auditoria:
         patterns: ["*"]
-
-  - package-ecosystem: pip
-    directory: /exemples/control
-    schedule:
-      interval: weekly
-      day: monday
-    cooldown:
-      default-days: 7
-    groups:
-      control:
-        patterns: ["*"]
-
-  - package-ecosystem: docker
-    directories: [/exemples/control, /exemples/servidors]
-    schedule:
-      interval: weekly
-      day: monday
-    cooldown:
-      default-days: 7
