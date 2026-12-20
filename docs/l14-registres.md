@@ -97,7 +97,8 @@ Si no vols gràfics, n'hi ha prou amb `rsyslog` en un AlmaLinux 10 (`dnf install
 
 ## Què passa si log01 cau
 
-S'ha provat: en tornar, el tallafocs s'hi connecta sol i continua enviant. RESULTAT_CAIGUDA
+S'ha provat: mentre log01 és apagat, el tallafocs guarda els registres a la memòria i, quan torna, **els envia**. Reconnecta en un o dos minuts. La cua és limitada: si log01 està apagat un dia, en perdràs, i si
+alhora es reinicia el tallafocs, els de la cua també. Per això OPNsense en guarda sempre una còpia seva.
 
 ## Altres programes útils
 
@@ -120,6 +121,7 @@ Cap d'aquests s'ha provat aquí. I recorda la [L11](l11-bastionatge.md): cada co
 | No arriba res per TLS | El nom no quadra amb el certificat, o falta l'autoritat | Posa-hi el nom, no l'adreça. `docker compose logs alloy` |
 | `A certificate is required for tls types` | OPNsense en vol un per identificar-se | `fw01.crt`, del pas 1 |
 | Arriben registres, però no els bloquejos | Les regles no tenen *Log* marcat | [L4](l04-regles.md) |
+| No arriba cap flux, i goflow2 diu `template error` | La versió 9 envia abans una plantilla, i el tallafocs triga a repetir-la | Espera uns deu minuts |
 | Insight surt buit | Acabes d'engegar-lo | Espera uns minuts |
 | Loki diu `too many streams` | Has posat les adreces com a etiqueta | Han d'anar a *structured metadata*, com a l'exemple |
 

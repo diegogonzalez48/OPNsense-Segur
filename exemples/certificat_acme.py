@@ -36,7 +36,7 @@ def main(noms, ca, **compte):
     uuid_compte = crea(o, "account", ca, ca=ca, **compte)
     validacio = crea(o, "validation", "dns", method="dns01", **camps())
     accio = crea(o, "action", "reinicia el web", type="configd_restart_gui")
-    cert = crea(o, "certificate", noms[0] if ca != "letsencrypt_test" else f"{noms[0]}-prova", altNames=",".join(noms), account=uuid_compte,
+    cert = crea(o, "certificate", noms[0] if ca != "letsencrypt_test" else f"{noms[0]}-prova", altNames=",".join(noms[1:]), account=uuid_compte,
                 validationMethod=validacio, keyLength="key_ec256", restartActions=accio)
     o.post(f"acmeclient/certificates/sign/{cert}")
     for _ in range(60):

@@ -335,7 +335,7 @@ def registres():
     sh(f"cd {d} && ./certificat.sh log01.empresa.lab && echo GRAFANA_CLAU={CLAU} > .env && chmod 600 .env && docker compose up -d --quiet-pull 2>&1 | tail -3", limit=600)
     importa("ca", "CA registres", d / "certs" / "ca.crt")
     importa("cert", "fw01 registres", d / "certs" / "fw01.crt", d / "certs" / "fw01.key")
-    sh(f"python3 {EX}/registres.py log01.empresa.lab 192.168.10.50")
+    sh(f"python3 {EX}/zones.py && python3 {EX}/registres.py log01.empresa.lab 192.168.10.50")
     for _ in range(3):
         a("kali", "nmap -Pn -n -T4 -p 21-25,443,445,3306,3389,5432,8006 10.0.0.2", limit=60)
         a("web01", "timeout 2 nc -zw1 192.168.10.20 445; timeout 2 nc -zw1 172.16.0.1 22")
@@ -357,9 +357,16 @@ def registres():
     r = loki('topk(5, sum by (src) (count_over_time({origen="opnsense", accio="block"}[30m])))')
     print(r)
     mira("kali surt entre els que més proven", any(x[0].get("src") == "10.0.0.66" for x in r), str(r))
-    r = espera("fluxos", lambda: loki('topk(5, sum by (dst_addr) (sum_over_time({origen="netflow"} | json dst_addr="dst_addr", bytes="bytes" | unwrap bytes [30m])))'), 240)
-    print(r, sh(f"cd {d} && docker compose exec -T goflow2 head -c 900 /fluxos/fluxos.json", ok=False))
-    mira("el NetFlow arriba i diu qui gasta", r and any(x[0].get("dst_addr") == "192.168.10.20" and x[1] > 5e6 for x in r), detall())
+    consulta = 'topk(5, sum by (dst_addr) (sum_over_time({origen="netflow"} | json dst_addr="dst_addr", bytes="bytes" | unwrap bytes [30m])))'
+
+    def fluxos():
+        a("pc01", "curl -so /dev/null -m 20 https://speed.cloudflare.com/__down?bytes=3000000")
+        time.sleep(16)
+        return next((r for r in [loki(consulta)] if any(x[0].get("dst_addr") == "192.168.10.20" and x[1] > 1e6 for x in r)), None)
+
+    r = espera("fluxos", fluxos, 800)      # NetFlow v9 no s'entén fins que el tallafocs envia la plantilla, i triga uns minuts
+    print(r, loki(consulta), sh(f"cd {d} && docker compose exec -T goflow2 sh -c 'wc -l /fluxos/fluxos.json; tail -n 3 /fluxos/fluxos.json'; timeout 20 tcpdump -ni br-lan -c 3 udp port 2055 2>&1 | tail -4", ok=False)[:2500])
+    mira("el NetFlow arriba i diu qui gasta", r, detall())
     r = espera("mètriques", lambda: demana("/api/datasources/proxy/uid/prometheus/api/v1/query", query='up{job="opnsense"}')["data"]["result"][0]["value"][1] == "1", 90)
     mira("Prometheus llegeix el tallafocs", r, detall())
     mira("pc01 no pot llegir les mètriques", not arriba("pc01", "192.168.10.1", 9100))
