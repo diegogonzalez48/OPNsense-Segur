@@ -74,7 +74,7 @@ El servidor de vals s'ha de crear abans al web: aquesta pantalla encara no té A
 !!! danger "🔒 Seguretat: el que el portal no fa"
     - **No xifra la Wi-Fi.** Qui hi ha a prop pot escoltar. Posa-hi WPA3, o WPA2 amb una clau, a més del portal.
     - **No identifica.** Identifica una MAC, i una MAC es copia en deu segons.
-    - La pàgina va per **HTTP** si no li poses certificat. No demanis mai contrasenyes de l'empresa en un portal sense certificat.
+    - La pàgina va per **HTTP** si no li poses certificat. No demanis mai contrasenyes de l'empresa en un portal sense certificat. Amb certificat i usuaris del domini: [L13](l13-usuaris.md).
     - Dins de la VLAN, un convidat veu els altres. El punt d'accés té una opció per aïllar-los (*client isolation*): activa-la.
 
 ## Errors típics

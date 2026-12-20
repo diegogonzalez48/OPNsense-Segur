@@ -34,3 +34,9 @@ updates:
     groups:
       auditoria:
         patterns: ["*"]
+
+  - package-ecosystem: docker-compose
+    directory: /exemples/registres
+    schedule:
+      interval: weekly
+      day: monday

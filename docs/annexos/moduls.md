@@ -3,10 +3,11 @@
 | Mòdul | Què se'n fa servir |
 | --- | --- |
 | **0378** Seguretat i alta disponibilitat | L1 a L5 i labs 1 i 2 (tallafocs), L9, L10 i lab 3 (accés remot), A1 (alta disponibilitat). Les adreces del curs són les mateixes |
-| **C037** Seguretat en sistemes, xarxes i serveis | L8 a L11, L7 (VLAN i convidats) |
+| **C037** Seguretat en sistemes, xarxes i serveis | L8 a L11, L7 (VLAN i convidats), L13 (RADIUS) i L14 (registres) |
 | **C038** Ciberseguretat i *hacking* ètic | Lab 4 (part vermella) i lab 2 (informe) |
 | **0370** Planificació i administració de xarxes | L5 (NAT), L7 (VLAN) |
-| **0375** Serveis de xarxa i internet | L6 (DHCP i DNS) |
+| **0375** Serveis de xarxa i internet | L6 (DHCP i DNS), L12 (DNS dinàmic i certificats) |
+| **0374** Administració de sistemes operatius | L13 (Active Directory i FreeIPA com a directori d'altres equips) |
 | **0379** Projecte intermodular | A2 i l'auditor, com a comprovació del lliurament |
 
 ## Curs curt, de 6 hores

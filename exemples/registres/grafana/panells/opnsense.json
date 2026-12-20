@@ -363,7 +363,11 @@
      "fields": "/^Value/"
     },
     "valueMode": "text",
-    "namePlacement": "left"
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    }
    },
    "transformations": []
   },
@@ -416,7 +420,11 @@
      "fields": "/^Value/"
     },
     "valueMode": "text",
-    "namePlacement": "left"
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    }
    },
    "transformations": []
   },
@@ -470,7 +478,11 @@
      "fields": "/^Value/"
     },
     "valueMode": "text",
-    "namePlacement": "left"
+    "namePlacement": "left",
+    "text": {
+     "titleSize": 14,
+     "valueSize": 16
+    }
    },
    "transformations": []
   },

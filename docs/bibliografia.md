@@ -11,6 +11,18 @@
 - [Alta disponibilitat](https://docs.opnsense.org/manual/hacarp.html) · [API](https://docs.opnsense.org/development/api.html)
 - [Notes de la 26.7](https://docs.opnsense.org/releases/CE_26.7.html) · [Descàrregues](https://opnsense.org/download/) · [Codi font](https://github.com/opnsense/core)
 
+- [LDAP](https://docs.opnsense.org/manual/how-tos/user-ldap.html) · [RADIUS](https://docs.opnsense.org/manual/how-tos/user-radius.html) · [NetFlow](https://docs.opnsense.org/manual/netflow.html) ·
+  [Registres](https://docs.opnsense.org/manual/logging.html) · [OpenID Connect, Business Edition](https://docs.opnsense.org/vendor/deciso/oidc.html)
+
+## Connectar-lo
+
+- [Let's Encrypt: certificats de 64 dies](https://letsencrypt.org/2026/10/07/64-day-certs.html) · [De 90 a 45 dies](https://letsencrypt.org/2025/12/02/from-90-to-45.html) ·
+  [Pebble](https://github.com/letsencrypt/pebble)
+- [Google: Secure LDAP i edicions](https://knowledge.workspace.google.com/admin/apps/about-the-secure-ldap-service)
+- [Microsoft: RADIUS amb Entra ID](https://learn.microsoft.com/entra/architecture/auth-radius)
+- [FreeIPA](https://www.freeipa.org/) · [FreeRADIUS](https://www.freeradius.org/documentation/)
+- [Grafana Alloy](https://grafana.com/docs/alloy/latest/) · [Loki](https://grafana.com/docs/loki/latest/) · [goflow2](https://github.com/netsampler/goflow2)
+
 ## El que hi ha a sota
 
 - [FreeBSD: PF](https://docs.freebsd.org/en/books/handbook/firewalls/) · [Suricata](https://docs.suricata.io/) · [ET Open](https://rules.emergingthreats.net/)
