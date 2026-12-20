@@ -1,0 +1,36 @@
+# Amb la configuració heretada
+kali$ ./ataca.sh kali
+PASSA    1. entrar al tallafocs per SSH amb la contrasenya de fàbrica
+PASSA    2. arribar a l'escriptori remot d'un PC
+PASSA    3. escanejar la web amb un programa conegut
+PASSA    4. demanar /etc/passwd a la web
+web01$ ./ataca.sh web01
+PASSA    5. saltar de la DMZ a un PC de la LAN
+PASSA    6. obrir una porta cap a l'atacant
+PASSA    7. arribar a l'administració del tallafocs
+pc01$ ./ataca.sh pc01
+PASSA    8. treure dades per un DNS de fora
+# Amb les regles del lab 1, la solució del lab 2 i Suricata aturant
+kali$ ./ataca.sh kali
+ATURAT   1. entrar al tallafocs per SSH amb la contrasenya de fàbrica
+ATURAT   2. arribar a l'escriptori remot d'un PC
+ATURAT   3. escanejar la web amb un programa conegut
+ATURAT   4. demanar /etc/passwd a la web
+web01$ ./ataca.sh web01
+ATURAT   5. saltar de la DMZ a un PC de la LAN
+ATURAT   6. obrir una porta cap a l'atacant
+ATURAT   7. arribar a l'administració del tallafocs
+pc01$ ./ataca.sh pc01
+ATURAT   8. treure dades per un DNS de fora
+# I queda escrit
+admin$ python3 mira.py alertes 5
+    2  blocked  10.0.0.66       ET WEB_SERVER /etc/passwd Detected in URI
+    2  blocked  10.0.0.66       ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)
+    2  blocked  10.0.0.66       ET SCAN Potential SSH Scan
+admin$ python3 mira.py blocats 6
+02:00:40  vtnet0  udp  192.168.10.20 → 9.9.9.9:53  «Default deny / state violation rule»
+02:00:39  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+02:00:38  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+02:00:37  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+02:00:36  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+02:00:35  vtnet2  tcp  172.16.0.10 → 172.16.0.1:80  «ZONES · la DMZ no entra enlloc»
