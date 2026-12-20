@@ -42,13 +42,18 @@ f = LAB / "sync.clau"
 f.touch(mode=0o600)
 f.write_text(f"{CLAU_ROOT}\nUna-clau-per-a-carp\n")
 print(sh(f"OPN_SYNC={f} python3 {EX}/ha.py principal", limit=300))
-time.sleep(15)
 
 
 def paper(fw):
     return fw.ordre("ifconfig | grep 'carp:'; pfctl -si | grep -i 'current entries'")[1]
 
 
+# Mentre copia les connexions, cada node es considera pitjor (demotion) i els papers poden sortir canviats.
+inici = time.time()
+while time.time() - inici < 240 and not (paper(fw1).count("MASTER") == 3 and paper(fw2).count("BACKUP") == 3):
+    time.sleep(10)
+print(f"papers estables en {time.time() - inici:.0f} s")
+time.sleep(10)
 p1, p2 = paper(fw1), paper(fw2)
 print(p1, "\n---\n", p2)
 mira("fw01 fa de principal a les tres xarxes", p1.count("MASTER") == 3, p1)
@@ -97,7 +102,7 @@ fw1.entra(CLAU_ROOT)
 time.sleep(20)
 p1, p2 = paper(fw1), paper(fw2)
 mira("quan torna fw01, recupera el lloc", p1.count("MASTER") == 3 and p2.count("BACKUP") == 3, p1 + p2)
-fw1.q.close(force=True)
-fw2.q.close(force=True)
+fw1.atura()
+fw2.atura()
 print(f"\n{len(fallades)} fallades")
 sys.exit(len(fallades) > 0)

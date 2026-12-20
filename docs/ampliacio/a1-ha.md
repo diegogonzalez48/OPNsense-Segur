@@ -71,6 +71,7 @@ ningú que «no es notarà».
 | Símptoma | Causa | Solució |
 | --- | --- | --- |
 | Els dos són *MASTER* | No es veuen: la xarxa virtual filtra el *multicast* o les MAC de CARP | A Proxmox, la casella **Firewall** de cada targeta, desmarcada |
+| Just després de muntar-ho, fw02 és el *MASTER* | Mentre es copien les connexions, cada node baixa de categoria | Espera un o dos minuts |
 | *Synchronize* dona error | Falta la regla a SYNC, o l'usuari | Pas 1 |
 | Falla i ningú no té internet | Els clients tenen `.2` de passarel·la | DHCP ha de donar la compartida |
 | Adreces repetides | Un altre equip de la xarxa fa servir el mateix **VHID** | Canvia'l |

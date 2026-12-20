@@ -36,6 +36,10 @@ def a(equip, ordre, limit=60):
 
 
 def xarxa():
+    # Algunes màquines de GitHub tenen el DNS a 10.0.0.2, la nostra adreça de la WAN: es canvia abans de començar.
+    if "10.0.0." in sh("ip route show proto dhcp", ok=False):
+        targeta = sh("ip route show default").split(" dev ")[1].split()[0]
+        sh(f"resolvectl dns {targeta} 1.1.1.1 9.9.9.9; ip route show proto dhcp | grep '^10\\.0\\.0\\.' | while read -r r _; do ip route del $r; done")
     for nom, ip in XARXES.items():
         sh(f"ip link add br-{nom} type bridge && ip link set br-{nom} up")
         if ip:
@@ -82,6 +86,10 @@ class Maquina:
         self.q.expect("assword:")
         self.q.sendline(clau)
         self.q.expect("Enter an option: ")
+
+    def atura(self):
+        self.q.kill(9)
+        self.q.wait()
 
     def respon(self, passos):
         """Contesta les preguntes del menú: [(text que s'espera, resposta)]."""

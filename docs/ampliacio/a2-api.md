@@ -56,6 +56,10 @@ echo '192.168.10.1 OPNsense.internal' | sudo tee -a /etc/hosts    # el nom que p
 ansible-playbook dmz.yml -e clau_api=$OPN_CLAU -e cert=$OPN_CERT
 ```
 
+!!! warning "«changed» no vol dir «aplicat»"
+    La primera versió d'aquest playbook deia `changed=2` i `failed=0`, les regles sortien al web i **no filtraven res**. Faltaven els *handlers* del final, que són el botó *Apply*. Ho va trobar la taula de
+    proves, no Ansible.
+
 La segona execució ha de dir `changed=0`. Si un dia en diu més, algú ha tocat el tallafocs a mà. Per aprendre'n: [Ansible segur](https://diegogonzalez48.github.io/Ansible-Segur/).
 
 !!! danger "🔒 Seguretat: qui té el guió té el tallafocs"

@@ -273,6 +273,6 @@ for cami in ("firewall/filter/search_rule", "core/backup/providers", "auth/user/
     mira(f"suport no pot fer servir {cami}", be)
 
 captura("despres")
-fw.q.close(force=True)
+fw.atura()
 print(f"\n{len(fallades)} fallades")
 sys.exit(len(fallades) > 0)

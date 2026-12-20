@@ -25,6 +25,7 @@
         - {nom: SERVIDORS_WEB, tipus: host, contingut: [172.16.0.10], text: Servidors publicats}
       loop_control:
         label: "{{ item.nom }}"
+      notify: Aplica els àlies
 
     - name: Regles, en ordre
       oxlorg.opnsense.rule:
@@ -45,3 +46,14 @@
       loop_control:
         index_var: posicio
         label: "{{ item.text }}"
+      notify: Aplica les regles
+
+  # Sense això els canvis queden desats però no s'apliquen: és el botó «Apply» del web.
+  handlers:
+    - name: Aplica els àlies
+      oxlorg.opnsense.reload:
+        target: alias
+
+    - name: Aplica les regles
+      oxlorg.opnsense.reload:
+        target: rule
