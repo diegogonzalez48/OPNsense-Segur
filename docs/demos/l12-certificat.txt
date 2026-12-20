@@ -1,0 +1,6 @@
+pc01$ curl -sI https://fw01.empresa.test | head -1
+HTTP/2 403
+pc01$ openssl s_client -connect fw01.empresa.test:443 </dev/null 2>/dev/null | openssl x509 -noout -issuer -dates
+issuer=CN=Pebble Intermediate CA 505154
+notBefore=Dec 20 08:50:00 2026 GMT
+notAfter=Feb 22 08:49:59 2027 GMT

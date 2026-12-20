@@ -19,6 +19,9 @@ TOTP = "<authserver><name>T</name><type>totp</type></authserver>"
 DOT = "<unboundplus><dots><dot><enabled>1</enabled><type>dot</type><server>9.9.9.9</server><verify>{v}</verify></dot></dots></unboundplus>"
 IDS = "<IDS><general><enabled>1</enabled></general><files><file><enabled>{f}</enabled></file></files></IDS>"
 WG = "<wireguard><client><clients><client><enabled>1</enabled><name>x</name><tunneladdress>{t}</tunneladdress></client></clients></client></wireguard>"
+LDAP = "<authserver><name>D</name><type>ldap</type><host>{h}</host><ldap_urltype>{t}</ldap_urltype><ldap_sync_memberof>1</ldap_sync_memberof><ldap_sync_memberof_groups>{g}</ldap_sync_memberof_groups></authserver>"
+SYSLOG = "<Syslog><destinations><destination><enabled>1</enabled><transport>{t}</transport><hostname>log01</hostname></destination></destinations></Syslog>"
+DDNS = "<DynDNS><accounts><account><enabled>1</enabled><hostnames>x</hostnames><force_ssl>{s}</force_ssl></account></accounts></DynDNS>"
 CASOS = [  # (sistema, cos, codis que han de sortir)
     ("", "", set()),
     (TOTP, OVPN.format(c="require", a="T", x="AES-256-GCM"), set()),
@@ -31,6 +34,14 @@ CASOS = [  # (sistema, cos, codis que han de sortir)
     ("", IDS.format(f="0"), {"S2"}),
     ("", WG.format(t="10.99.0.2/32"), set()),
     ("", WG.format(t="10.99.0.0/24"), {"V4"}),
+    (LDAP.format(h="dc01", t="SSL - Encrypted", g="wifi"), "", set()),
+    (LDAP.format(h="dc01", t="TCP - Standard", g="wifi"), "", {"C1"}),
+    (LDAP.format(h="127.0.0.1", t="TCP - Standard", g="wifi"), "", set()),
+    (LDAP.format(h="dc01", t="StartTLS", g=""), "", {"C2"}),
+    ("", SYSLOG.format(t="tls4"), set()),
+    ("", SYSLOG.format(t="udp4"), {"C3"}),
+    ("", DDNS.format(s="1"), set()),
+    ("", DDNS.format(s="0"), {"C4"}),
 ]
 for sistema, cos, esperats in CASOS:
     surten = {a.codi for a in audita(ET.fromstring(BASE.format(sistema=sistema, cos=cos)))}

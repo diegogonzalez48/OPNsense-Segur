@@ -115,6 +115,23 @@ def serveis(c):
         yield Avis("S2", ALTA, "Suricata està engegat però sense cap conjunt de regles", "Services ‣ Intrusion Detection ‣ Administration ‣ Download")
 
 
+def connexions(c):
+    """El que el tallafocs parla amb altres servidors: directori, registres i DNS dinàmic."""
+    for a in c.r.iterfind("system/authserver"):
+        nom = text(a, "name")
+        if text(a, "type").startswith("ldap"):
+            if text(a, "ldap_urltype") == "TCP - Standard" and text(a, "host") not in ("127.0.0.1", "::1", "localhost"):
+                yield Avis("C1", ALTA, f"«{nom}» envia les contrasenyes del domini sense xifrar", "System ‣ Access ‣ Servers ‣ Transport: SSL - Encrypted")
+            if text(a, "ldap_sync_memberof") == "1" and not text(a, "ldap_sync_memberof_groups"):
+                yield Avis("C2", ALTA, f"un grup «admins» creat a «{nom}» donaria permisos d'administrador aquí", "System ‣ Access ‣ Servers ‣ Limit groups: només els que calen")
+    for d in c.r.iterfind("OPNsense/Syslog/destinations/destination"):
+        if text(d, "enabled") == "1" and not text(d, "transport").startswith("tls"):
+            yield Avis("C3", MITJANA, f"els registres van a {text(d, 'hostname')} sense xifrar", "System ‣ Settings ‣ Logging ‣ Remote ‣ Transport: TLS")
+    for d in c.r.iterfind("OPNsense/DynDNS/accounts/account"):
+        if text(d, "enabled") == "1" and text(d, "force_ssl") == "0":
+            yield Avis("C4", MITJANA, f"la clau del DNS dinàmic de {text(d, 'hostnames')} va sense xifrar", "Services ‣ Dynamic DNS ‣ Force SSL")
+
+
 def vpn(c):
     for i in c.r.iterfind("OPNsense/OpenVPN/Instances/Instance"):
         if text(i, "enabled") != "1" or text(i, "role") != "server":
@@ -135,7 +152,7 @@ def vpn(c):
 def audita(arrel):
     c = Configuracio(arrel)
     ordre = [ALTA, MITJANA, BAIXA]
-    return sorted((a for f in (accessos, tallafocs, serveis, vpn) for a in f(c)), key=lambda a: (ordre.index(a.gravetat), a.codi))
+    return sorted((a for f in (accessos, tallafocs, serveis, connexions, vpn) for a in f(c)), key=lambda a: (ordre.index(a.gravetat), a.codi))
 
 
 def main():

@@ -9,3 +9,5 @@ __pycache__/
 *.qcow2
 config-*.xml
 *.ovpn
+certs/
+.env

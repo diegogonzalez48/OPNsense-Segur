@@ -49,7 +49,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        prova: [prova, prova_heretat, prova_ha, prova_ansible]
+        prova:
+          - prova
+          - prova_heretat
+          - prova_ha
+          - prova_ansible
+          # El bloc 5 triga molt: va en tres parts.
+          - prova_integra connectors directori certificat dinamic portal
+          - prova_integra connectors registres
+          - prova_integra connectors directori radius google freeipa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,7 +68,10 @@ jobs:
           key: preparat-${{ github.run_id }}
           fail-on-cache-miss: true
       - run: sudo apt-get update -q && sudo apt-get install -y -q $EINES
-      - run: sudo python3 -u "proves/$PROVA.py"
+      - run: |
+          read -r guio etapes <<<"$PROVA"
+          # shellcheck disable=SC2086  # les etapes són paraules separades
+          sudo python3 -u "proves/$guio.py" $etapes
         env:
           PROVA: ${{ matrix.prova }}
       - if: failure()

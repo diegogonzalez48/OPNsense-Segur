@@ -43,10 +43,13 @@ aïllat. CFGS ASIX, perfil professional en ciberseguretat. Curs 2026-27.
 | | [L9 · WireGuard](l09-wireguard.md) | Administrar de lluny sense obrir l'administració | 45 min |
 | | [L10 · OpenVPN](l10-openvpn.md) | Teletreball amb certificat i doble factor | 60 min |
 | | [L11 · Bastionatge](l11-bastionatge.md) | Donar els permisos justos i tancar la resta | 45 min |
-| 5 · Laboratoris | [Labs 1 a 4](labs/lab1-zones.md) | Tres zones, el tallafocs heretat, teletreball i porpra | 8 h |
-| 6 · Ampliació | [A1 a A3](ampliacio/a1-ha.md) | Dos tallafocs, API i Ansible, i la 27.1 | 4 h |
+| 5 · Connectar-lo | [L12 · DDNS i Let's Encrypt](l12-certificat.md) | Un nom i un certificat sense obrir ports | 60 min |
+| | [L13 · Usuaris](l13-usuaris.md) | Windows Server, AlmaLinux, RADIUS, Google i Microsoft 365 | 90 min |
+| | [L14 · Registres](l14-registres.md) | Centralitzar, NetFlow i Grafana | 90 min |
+| 6 · Laboratoris | [Labs 1 a 4](labs/lab1-zones.md) | Tres zones, el tallafocs heretat, teletreball i porpra | 8 h |
+| 7 · Ampliació | [A1 a A3](ampliacio/a1-ha.md) | Dos tallafocs, API i Ansible, i la 27.1 | 4 h |
 
-Unes **18 hores** de curs i **4 més** d'ampliació. Curs curt, de 6 hores: L0, L2, L4, L5 i els labs [1](labs/lab1-zones.md) i [2](labs/lab2-heretat.md).
+Unes **22 hores** de curs i **4 més** d'ampliació. Curs curt, de 6 hores: L0, L2, L4, L5 i els labs [1](labs/lab1-zones.md) i [2](labs/lab2-heretat.md).
 
 ## Què necessites
 

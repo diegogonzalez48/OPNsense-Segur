@@ -11,6 +11,7 @@ Totes són execucions **reals** contra un OPNsense 26.7.11, gravades per les mat
 | `l08-suricata` | [L8](../l08-suricata.md) | Mirar i després aturar |
 | `l09-wireguard` | [L9](../l09-wireguard.md) | Amb clau i sense |
 | `l10-openvpn` | [L10](../l10-openvpn.md) | Tres coses alhora |
+| `l12-certificat` | [L12](../l12-certificat.md) | El certificat públic del tallafocs |
 | `lab2-auditor` | [Lab 2](../labs/lab2-heretat.md) | Els deu errors. **És la solució** |
 | `lab4-porpra` | [Lab 4](../labs/lab4-porpra.md) | Vuit atacs, abans i després |
 | `a1-ha` | [A1](../ampliacio/a1-ha.md) | El relleu entre dos tallafocs |

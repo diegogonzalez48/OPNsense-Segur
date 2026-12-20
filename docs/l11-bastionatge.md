@@ -44,7 +44,7 @@ Un compte **sense cap permís** no pot entrar al web, però sí a la VPN. Al lab
 | ☐ | SSH apagat. O amb clau, sense root i només a la LAN | *Secure Shell* |
 | ☐ | DNS xifrat **amb** *Verify CN* | [L6](l06-dns.md) |
 | ☐ | Es registra el que es bloca | *Firewall ‣ Settings ‣ Advanced ‣ Logging* |
-| ☐ | Els registres s'envien a **un altre equip** | *System ‣ Settings ‣ Logging ‣ Remote* |
+| ☐ | Els registres s'envien a **un altre equip** | [L14](l14-registres.md) |
 | ☐ | Còpia xifrada i provada | [L3](l03-copies.md) |
 | ☐ | Cap connector que no facis servir | *System ‣ Firmware ‣ Plugins* |
 | ☐ | Algú mira si hi ha versions noves cada setmana | *System ‣ Firmware* |

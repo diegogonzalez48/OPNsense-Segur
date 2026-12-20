@@ -20,6 +20,11 @@ DESPRES = {
    
 }
 
+INTEGRA = {
+    "acme-certificats": "/ui/acmeclient/certificates", "acme-validacio": "/ui/acmeclient/validations", "ddns": "/ui/dyndns/", "servidors-remots": "/system_authservers.php",
+    "registre-remot": "/ui/syslog", "netflow": "/ui/diagnostics/netflow", "insight": "/ui/diagnostics/networkinsight", "stunnel": "/ui/stunnel/services",
+}
+
 
 def entra(p, base):
     p.goto(f"{base}/")
@@ -41,14 +46,30 @@ def main(quan):
             p.wait_for_timeout(3000)
             p.screenshot(path=SORTIDA / "portal-convidat.png")
             return
+        if quan == "grafana":
+            p.set_viewport_size({"width": 1500, "height": 1080})
+            p.goto("http://127.0.0.1:3000/login")
+            p.fill("input[name=user]", "admin")
+            p.fill("input[name=password]", "Sense-Valor-2026")
+            p.click("button[type=submit]")
+            p.wait_for_timeout(4000)
+            p.goto("http://127.0.0.1:3000/d/opnsense?kiosk&theme=light")
+            p.wait_for_timeout(12000)
+            p.screenshot(path=SORTIDA / "grafana.png")
+            print("gràfics sense dades:", p.get_by_text("No data", exact=True).count())
+            return
         base = "https://192.168.10.1"
         entra(p, base)
-        for nom, cami in {"abans": ABANS, "despres": DESPRES}[quan].items():
+        for nom, cami in {"abans": ABANS, "despres": DESPRES, "integra": INTEGRA}[quan].items():
             try:
                 p.set_viewport_size({"width": 1750 if nom in ("regles-lan", "nat-desti", "registre") else 1280, "height": 800})
                 p.goto("about:blank")
                 r = p.goto(base + cami)
                 p.wait_for_timeout(6000 if nom.startswith(("tauler", "registre", "unbound-informe", "ids")) else 3000)
+                pestanya = {"acme-certificats": "Certificates", "acme-validacio": "Challenge Types", "registre-remot": "Remote"}.get(nom)
+                if pestanya:
+                    p.locator(".nav-tabs a", has_text=pestanya).last.click()
+                    p.wait_for_timeout(2000)
                 if nom == "registre":
                     p.get_by_placeholder("Quick search").fill("ZONES")
                     p.wait_for_timeout(2500)

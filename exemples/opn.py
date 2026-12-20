@@ -8,6 +8,7 @@ Llegeix tres coses de l'entorn, mai de la línia d'ordres:
   OPN_URL     https://192.168.10.1
   OPN_CLAU    fitxer amb key= i secret=, tal com el baixa OPNsense, amb permisos 600
   OPN_CERT    certificat del tallafocs en PEM. Només es parla amb qui el tingui
+              Amb un certificat de Let's Encrypt, no el posis: es comprova com ho fa un navegador, i OPN_URL ha de portar el nom
 """
 import base64
 import json
@@ -27,9 +28,10 @@ class Opn:
             sys.exit(f"{fitxer} el pot llegir algú més: chmod 600 {fitxer}")
         dades = dict(l.split("=", 1) for l in fitxer.read_text().splitlines() if "=" in l)
         self.auth = "Basic " + base64.b64encode(f"{dades['key']}:{dades['secret']}".encode()).decode()
-        # El certificat és del mateix tallafocs: en lloc de no comprovar res, s'accepta aquest i cap altre.
-        self.tls = ssl.create_default_context(cafile=cert or os.environ["OPN_CERT"])
-        self.tls.check_hostname = False
+        cert = cert or os.environ.get("OPN_CERT")
+        self.tls = ssl.create_default_context(cafile=cert)
+        # Si el certificat és del mateix tallafocs, s'accepta aquest i cap altre. Si és públic, el nom s'ha de comprovar sempre.
+        self.tls.check_hostname = not cert
 
     def crida(self, metode, cami, cos=None):
         dades = json.dumps(cos or {}).encode() if metode == "POST" else None

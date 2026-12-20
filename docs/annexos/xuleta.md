@@ -22,7 +22,10 @@
 | Contra bloquejos, registre de sèrie | *Firewall ‣ Settings ‣ Advanced* |
 | Enviar els registres fora | *System ‣ Settings ‣ Logging* |
 | Còpia, historial, instantània | *System ‣ Configuration*, *System ‣ Snapshots* |
-| Actualitzar | *System ‣ Firmware* |
+| DNS dinàmic, Let's Encrypt | *Services ‣ Dynamic DNS*, *Services ‣ ACME Client* (connectors) |
+| Usuaris d'un domini, RADIUS o Google | *System ‣ Access ‣ Servers*, i *Tester* per provar-ho |
+| NetFlow | *Reporting ‣ NetFlow* i *Insight* |
+| Actualitzar, connectors | *System ‣ Firmware* |
 
 ## Els noms que han canviat
 
@@ -64,6 +67,8 @@ entra per una targeta → Destination NAT → regles d'aquella zona → encamina
 | `opn.py` | Client de l'API, amb el certificat comprovat |
 | `zones.py` | La política del lab 1 |
 | `dns.py`, `convidats.py`, `vpn.py`, `ids.py`, `ha.py` | Una lliçó cadascun |
+| `certificat_acme.py`, `ddns.py`, `registres.py` | Let's Encrypt, DNS dinàmic i registres |
+| `registres/` | Loki, Alloy, Prometheus i Grafana, amb Docker |
 | `mira.py` | Últims bloquejos i alertes |
 | `auditor/audita.py` | Busca riscos en una còpia |
 | `lab4-porpra/ataca.sh` | Vuit atacs |
