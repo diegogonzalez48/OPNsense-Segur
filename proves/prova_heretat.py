@@ -4,6 +4,7 @@ import subprocess
 import sys
 import time
 
+from demos import Demo
 from instal import EX, api, laboratori, matriu, tallafocs, titol
 from lab import CLAU_ROOT, LAB, fallades, mira, sh
 from lab_php import php
@@ -16,6 +17,9 @@ def audita(fitxer):
     return r.returncode, r.stdout + r.stderr
 
 
+d = Demo("lab2-auditor", "L'auditor llegeix la còpia heretada")
+d.a(None, "python3 audita.py heretat.xml", f"python3 {EX}/auditor/audita.py {L2}/heretat.xml")
+d.desa()
 laboratori()
 fw = tallafocs()
 titol("Es restaura la còpia heretada")

@@ -1,19 +1,24 @@
 name: tmp
 on: {push: {branches: [proves]}}
-permissions: {contents: read}
+permissions: {contents: write}
 jobs:
   t:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
-    strategy: {fail-fast: false, matrix: {p: [prova, prova_heretat, prova_ha]}}
+    strategy: {fail-fast: false, matrix: {p: [prova, prova_heretat, prova_ha, prova_consola]}}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: c
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: {path: /tmp/lab/preparat.qcow2, key: preparat-1}
       - run: |
-          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils python3-pexpect ethtool nmap wireguard-tools openvpn dnsutils busybox >/dev/null 2>&1
-          [ -f /tmp/lab/preparat.qcow2 ] || proves/baixa.sh
-      - run: echo INICI; sudo mkdir -p /tmp/lab; sudo python3 -u proves/${{ matrix.p }}.py; sudo chmod a+r /tmp/lab/*.qcow2
+          sudo apt-get update -qq; sudo apt-get install -y -qq qemu-system-x86 qemu-utils python3-pexpect ethtool nmap wireguard-tools openvpn dnsutils busybox netcat-openbsd >/dev/null 2>&1
+          [ ${{ matrix.p }} != prova ] || { sudo pip install -q --break-system-packages playwright && sudo playwright install --with-deps chromium >/dev/null 2>&1; }
+          [ -f /tmp/lab/preparat.qcow2 ] && [ ${{ matrix.p }} != prova_consola ] || proves/baixa.sh
+      - run: echo INICI; sudo mkdir -p /tmp/lab; sudo GRAVA=1 python3 -u proves/${{ matrix.p }}.py; sudo chmod a+r /tmp/lab/*.qcow2
+      - if: always()
+        run: |
+          sudo chown -R $USER docs; git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout -q --orphan grava-${{ matrix.p }}; git reset -q; git add docs; git commit -qm gravacions; git push -qf origin HEAD
       - if: failure()
         run: tail -c 5000 /tmp/lab/consola-fw0*.txt

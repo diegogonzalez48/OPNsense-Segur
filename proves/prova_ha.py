@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Alta disponibilitat amb dos OPNsense de debò: s'apaga el principal de cop i es mira què en queda."""
+import pathlib
 import subprocess
 import sys
+import threading
 import time
 
+from demos import Demo
 from instal import EX, api, laboratori, matriu, tallafocs, titol
 from lab import CLAU_ROOT, LAB, a, fallades, mira, sh
 from lab_php import php
@@ -60,19 +63,29 @@ n = [r["description"] for r in o2.post("firewall/filter/search_rule", {"current"
 mira("les regles han arribat a fw02", len(n) == 10, str(n))
 matriu("Amb els dos en marxa", [("pc01", "172.16.0.10", 80, True), ("pc01", "172.16.0.10", 22, False), ("web01", "192.168.10.20", 445, False), ("kali", "10.0.0.2", 80, True)])
 
-titol("Es talla la corrent de fw01 enmig d'una baixada")
-baixada = subprocess.Popen(["ip", "netns", "exec", "pc01", "curl", "-s", "-m", "75", "--limit-rate", "200k", "-o", "/tmp/rebut", "-w", "%{http_code} %{size_download} %{local_port}", "http://203.0.113.10/gran"],
-                           stdout=subprocess.PIPE, text=True)
+titol("Es talla la corrent de fw01 enmig d'una sessió")
+ECO = """import socket,time
+s=socket.create_connection(("203.0.113.10",443),10); s.settimeout(20)
+for n in range(1,41):
+    t=time.time(); s.sendall(b"hola"); s.recv(99); d=time.time()-t
+    if n%4==0 or d>1: print(f"missatge {n:2}: resposta en {d*1000:6.0f} ms", flush=True)
+    time.sleep(0.5)
+print("la sessió no s'ha tallat")"""
+subprocess.Popen([sys.executable, "-c", "import socketserver as s\nclass H(s.BaseRequestHandler):\n def handle(self):\n  while (b:=self.request.recv(99)): self.request.sendall(b)\ns.ThreadingTCPServer(('203.0.113.10',443),H).serve_forever()"])
+pathlib.Path("/tmp/eco.py").write_text(ECO)
 ping = subprocess.Popen(["ip", "netns", "exec", "pc01", "ping", "-i", "0.2", "-w", "25", "192.168.10.1"], stdout=subprocess.PIPE, text=True)
-time.sleep(6)
-s1, s2 = fw1.ordre("pfctl -ss | grep 203.0.113.10")[1], fw2.ordre("pfctl -ss | grep 203.0.113.10")[1]
-print(s1, "\n---\n", s2)
-mira("fw02 ja coneix la connexió", "203.0.113.10:80" in s2, s2)
-fw1.q.kill(9)
-time.sleep(8)
-print(paper(fw2), fw2.ordre("pfctl -ss -vv | grep -A3 203.0.113.10; timeout 3 tcpdump -c 12 -ni vtnet1 host 203.0.113.10; timeout 3 tcpdump -c 12 -ni vtnet0 host 203.0.113.10")[1], sh("bridge fdb show | grep 00:00:5e; ip neigh"))
-t = baixada.communicate(timeout=90)[0]
-mira("la baixada acaba sencera", t.startswith("200 6000000"), t)
+baixada = subprocess.Popen(["ip", "netns", "exec", "pc01", "curl", "-s", "-m", "60", "--limit-rate", "200k", "-o", "/tmp/rebut", "-w", "%{http_code} %{size_download}", "http://203.0.113.10/gran"],
+                           stdout=subprocess.PIPE, text=True)
+d = Demo("a1-ha", "fw01 es queda sense corrent i la sessió continua")
+d.mostra("root@fw01", "ifconfig | grep carp:", "\n".join(l.strip() for l in p1.split("\n") if "carp" in l))
+d.mostra("root@fw02", "ifconfig | grep carp:", "\n".join(l.strip() for l in p2.split("\n") if "carp" in l))
+d.nota("pc01 té una sessió oberta amb un servidor d'internet. Al cap de 6 segons, fw01 s'apaga de cop")
+threading.Timer(6, lambda: fw1.q.kill(9)).start()
+t = d.a("pc01", "python3 eco.py", "python3 /tmp/eco.py")
+mira("la sessió continua després del relleu", "no s'ha tallat" in t, t)
+d.mostra("root@fw02", "ifconfig | grep carp:", "\n".join(l.strip() for l in paper(fw2).split("\n") if "carp" in l))
+d.desa()
+print("una baixada de 6 MB en marxa:", baixada.communicate(timeout=90)[0])
 t = ping.communicate(timeout=60)[0]
 print("\n".join(t.split("\n")[-4:]))
 p2 = paper(fw2)

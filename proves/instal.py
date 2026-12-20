@@ -6,6 +6,7 @@ import time
 
 import pexpect
 
+from demos import Cinta, Demo
 from lab import CLAU_ROOT, LAB, Maquina, a, arriba, mira, serveix, xarxa
 
 EX = pathlib.Path(__file__).resolve().parent.parent / "exemples"
@@ -23,8 +24,9 @@ def prepara():
     titol("Primera engegada")
     fw.engega()
     print(f"engega en {time.time() - t:.0f} s")
+    cinta = fw.q.logfile_read = Cinta(fw.q.logfile_read)
+    cinta.grava = True
     fw.entra()
-
     titol("Consola: contrasenya, interfícies i adreces")
     fw.q.sendline("3")
     fw.respon([(r"\[y/N\]: ", "y"), ("password: ", CLAU_ROOT), ("password: ", CLAU_ROOT)])
@@ -45,6 +47,10 @@ def prepara():
     fw.adreca(ordre["LAN"], "192.168.10.1", 24, dhcp=("192.168.10.100", "192.168.10.199"))
     fw.adreca(ordre["OPT1"], "172.16.0.1", 24)
     fw.adreca(ordre["WAN"], "10.0.0.2", 24, passarella="10.0.0.1")
+    cinta.grava = False
+    d = Demo("l01-consola", "Primera configuració per la consola", files=40, columnes=120)
+    cinta.a_demo(d)
+    d.desa()
     print(fw.ordre("ifconfig | grep -E '^vt|inet '; netstat -rn4 | head; host -t A pkg.opnsense.org")[1])
 
     titol("Actualitzar fins a l'última 26.7")
