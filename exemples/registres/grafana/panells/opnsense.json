@@ -37,7 +37,11 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
     },
     "overrides": []
    },
@@ -82,7 +86,11 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
-     "unit": "percent"
+     "unit": "percent",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
     },
     "overrides": []
    },
@@ -127,7 +135,11 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
-     "unit": "bytes"
+     "unit": "bytes",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
     },
     "overrides": []
    },
@@ -172,7 +184,11 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
-     "unit": "s"
+     "unit": "s",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "text"
+     }
     },
     "overrides": []
    },
@@ -223,7 +239,38 @@
       }
      }
     },
-    "overrides": []
+    "overrides": [
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "block"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "orange"
+        }
+       }
+      ]
+     },
+     {
+      "matcher": {
+       "id": "byName",
+       "options": "pass"
+      },
+      "properties": [
+       {
+        "id": "color",
+        "value": {
+         "mode": "fixed",
+         "fixedColor": "blue"
+        }
+       }
+      ]
+     }
+    ]
    },
    "options": {},
    "transformations": []
@@ -295,7 +342,12 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "orange"
+     },
+     "min": 0
     },
     "overrides": []
    },
@@ -306,8 +358,12 @@
      "calcs": [
       "lastNotNull"
      ],
-     "values": false
-    }
+     "values": true,
+     "limit": 8,
+     "fields": "/^Value/"
+    },
+    "valueMode": "text",
+    "namePlacement": "left"
    },
    "transformations": []
   },
@@ -339,7 +395,12 @@
    ],
    "fieldConfig": {
     "defaults": {
-     "custom": {}
+     "custom": {},
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "orange"
+     },
+     "min": 0
     },
     "overrides": []
    },
@@ -350,8 +411,12 @@
      "calcs": [
       "lastNotNull"
      ],
-     "values": false
-    }
+     "values": true,
+     "limit": 8,
+     "fields": "/^Value/"
+    },
+    "valueMode": "text",
+    "namePlacement": "left"
    },
    "transformations": []
   },
@@ -384,7 +449,12 @@
    "fieldConfig": {
     "defaults": {
      "custom": {},
-     "unit": "bytes"
+     "unit": "bytes",
+     "color": {
+      "mode": "fixed",
+      "fixedColor": "orange"
+     },
+     "min": 0
     },
     "overrides": []
    },
@@ -395,8 +465,12 @@
      "calcs": [
       "lastNotNull"
      ],
-     "values": false
-    }
+     "values": true,
+     "limit": 8,
+     "fields": "/^Value/"
+    },
+    "valueMode": "text",
+    "namePlacement": "left"
    },
    "transformations": []
   },

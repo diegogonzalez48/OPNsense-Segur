@@ -398,7 +398,8 @@ def registres():
     print("el que es va enviar mentre era apagat:", "ha arribat" if r else "s'ha PERDUT")
     if ACTIU:
         time.sleep(30)
-        print(sh(f"{sys.executable} {AQUI}/captures.py grafana", ok=False, limit=200))
+        t = sh(f"{sys.executable} {AQUI}/captures.py grafana", ok=False, limit=200)
+        mira("tots els gràfics tenen dades", "sense dades: 0" in t, t + fw.ordre("ps axww | grep node_exp; cat /etc/rc.conf.d/node_exporter; fetch -qo - http://192.168.10.1:9100/metrics | grep -E '^node_(cpu|mem|netw)' | head")[1])
 
 
 ETAPES = (connectors, directori, radius, google, certificat, dinamic, portal, registres, freeipa)

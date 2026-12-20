@@ -61,8 +61,8 @@ El guió fa **dos** certificats: un perquè el tallafocs sàpiga que parla amb l
 | --- | --- | --- |
 | 1 | *System ‣ Trust* | Importa `ca.crt`, i `fw01.crt` amb la seva clau |
 | 2 | *System ‣ Settings ‣ Logging ‣ Remote* | *TLS(4)*, `log01.empresa.lab`, 6514, el certificat, *RFC5424* |
-| 3 | *Reporting ‣ NetFlow* | LAN, DMZ i WAN; *WAN interfaces*: WAN; versió **5**; destinació `192.168.10.50:2055`; *Capture local* |
-| 4 | Connector `os-node_exporter` | *Services ‣ Node Exporter*, escoltant només a l'adreça de la LAN |
+| 3 | *Reporting ‣ NetFlow* | LAN, DMZ i WAN; *NAT interfaces*: WAN; versió **5**; destinació `192.168.10.50:2055`; *Capture local* |
+| 4 | Connector `os-node_exporter` | *Services ‣ Prometheus Exporter*, escoltant només a l'adreça de la LAN |
 | 5 | *Firewall ‣ Rules ‣ LAN* | Només log01 pot entrar al port 9100 |
 
 ![El registre remot](assets/captures/registre-remot.png)

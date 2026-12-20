@@ -31,7 +31,8 @@ def main(nom, adreca):
     o.post("diagnostics/netflow/setconfig", {"netflow": {"capture": {"interfaces": "lan,opt1,wan", "egress_only": "wan", "version": "v5", "targets": f"{adreca}:2055"},
                                                          "collect": {"enable": "1"}, "activeTimeout": "60", "inactiveTimeout": "15"}})
     o.post("diagnostics/netflow/reconfigure")
-    o.post("nodeexporter/general/set", {"general": {"enabled": "1", "listenaddress": "192.168.10.1", "listenport": "9100"}})
+    o.post("nodeexporter/general/set", {"general": {"enabled": "1", "listenaddress": "192.168.10.1", "listenport": "9100",
+                                                   "cpu": "1", "meminfo": "1", "netdev": "1", "filesystem": "1", "loadavg": "1"}})
     o.post("nodeexporter/service/reconfigure")
     treu(o, ("REGISTRES",))
     regles(o, [("lan", "pass", "TCP", adreca, "(self)", "9100", "0", "només log01 llegeix les mètriques")], inici=50, marca="REGISTRES")
