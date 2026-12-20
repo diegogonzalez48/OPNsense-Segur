@@ -1,0 +1,26 @@
+# Suricata només mira (IDS). Kali escaneja la web publicada
+kali$ nmap -n -Pn -p 80 --script http-enum 10.0.0.2
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-20 01:03 +0000
+Nmap scan report for 10.0.0.2
+Host is up (0.00040s latency).
+
+PORT   STATE SERVICE
+80/tcp open  http
+MAC Address: 52:54:00:76:00:01 (QEMU virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 6.01 seconds
+admin$ python3 mira.py alertes 4
+ 1967  allowed  10.0.0.66       ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)
+   10  allowed  10.0.0.66       GPL EXPLOIT .cnf access
+    3  allowed  10.0.0.66       ET WEB_SERVER /etc/passwd Detected in URI
+    2  allowed  10.0.0.66       GPL WEB_SERVER .htpasswd access
+# Ara pot aturar (IPS). Un navegador normal entra; l'escàner, no
+kali$ curl -s http://10.0.0.2/
+intranet
+kali$ curl -sSm 8 -A 'Mozilla/5.0 (compatible; Nmap Scripting Engine; https://nmap.org/book/nse.html)' http://10.0.0.2/
+curl: (28) Operation timed out after 8002 milliseconds with 0 bytes received
+admin$ python3 mira.py alertes 4
+ 1965  allowed  10.0.0.66       ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)
+   10  allowed  10.0.0.66       GPL EXPLOIT .cnf access
+    3  allowed  10.0.0.66       ET WEB_SERVER /etc/passwd Detected in URI
+    2  blocked  10.0.0.66       ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)

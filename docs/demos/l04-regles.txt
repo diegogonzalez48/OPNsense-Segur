@@ -1,0 +1,35 @@
+# Des de la LAN: la web de la DMZ sí, l'SSH no
+pc01$ nc -zw2 172.16.0.10 80 && echo passa || echo NO passa
+Connection to 172.16.0.10 80 port [tcp/http] succeeded!
+passa
+pc01$ nc -zw2 172.16.0.10 22 && echo passa || echo NO passa
+NO passa
+# Des de la DMZ: ni la LAN ni el tallafocs
+web01$ nc -zw2 192.168.10.20 445 && echo passa || echo NO passa
+NO passa
+web01$ nc -zw2 172.16.0.1 443 && echo passa || echo NO passa
+NO passa
+# Des d'internet: només la web publicada
+kali$ nmap -Pn -n -p 22,80,443,3389 10.0.0.2
+Starting Nmap 7.98 ( https://nmap.org ) at 2026-12-20 00:59 +0000
+Nmap scan report for 10.0.0.2
+Host is up (0.00035s latency).
+
+PORT     STATE    SERVICE
+22/tcp   filtered ssh
+80/tcp   open     http
+443/tcp  filtered https
+3389/tcp filtered ms-wbt-server
+MAC Address: 52:54:00:76:00:01 (QEMU virtual NIC)
+
+Nmap done: 1 IP address (1 host up) scanned in 1.41 seconds
+# I tot el que no ha passat queda al registre
+admin$ python3 mira.py blocats 8
+00:59:13  vtnet1  tcp  10.0.0.66 → 10.0.0.2:443  «Default deny / state violation rule»
+00:59:13  vtnet1  tcp  10.0.0.66 → 10.0.0.2:3389  «Default deny / state violation rule»
+00:59:13  vtnet1  tcp  10.0.0.66 → 10.0.0.2:22  «Default deny / state violation rule»
+00:59:12  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+00:59:11  vtnet2  tcp  172.16.0.10 → 172.16.0.1:443  «ZONES · la DMZ no entra enlloc»
+00:59:10  vtnet2  tcp  172.16.0.10 → 192.168.10.20:445  «ZONES · la DMZ no entra enlloc»
+00:59:09  vtnet2  tcp  172.16.0.10 → 192.168.10.20:445  «ZONES · la DMZ no entra enlloc»
+00:59:08  vtnet0  tcp  192.168.10.20 → 172.16.0.10:22  «ZONES · cap altra xarxa interna»
