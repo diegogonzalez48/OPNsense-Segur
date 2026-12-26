@@ -52,7 +52,7 @@ Es genera amb [Zensical](https://zensical.org/) i es publica a GitHub Pages amb 
 | Col·lecció `oxlorg.opnsense` | 26.7.11, a `exemples/ansible/requirements.yml` | Va amb la versió d'OPNsense |
 | Loki, Alloy, Prometheus, Grafana i goflow2 | A `exemples/registres/compose.yaml` | Dependabot avisa |
 | asciinema-player | 3.19.0, a `docs/assets/asciinema/` | — (actualització manual) |
-| Zensical | 0.1.5 (beta, MIT) | — |
+| Zensical | 0.1.8 (beta, MIT) | — |
 
 - `exemples.yml`: totes les proves, quan canvien els guions i l'1 de cada mes. `auditoria.yml`: `pip-audit`, ShellCheck i enllaços. Dependabot, cada dilluns.
 
