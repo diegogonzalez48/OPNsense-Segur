@@ -38,7 +38,7 @@ services:
     restart: unless-stopped
 
   grafana: # ho dibuixa
-    image: grafana/grafana:13.4.0
+    image: grafana/grafana:13.4.1
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_CLAU:?posa GRAFANA_CLAU al fitxer .env}
       GF_USERS_ALLOW_SIGN_UP: "false"
